@@ -20,6 +20,26 @@ import { translatedUiText } from "@/lib/locale-text";
 import { cityCoordsOf, haversineKm, useUserLocation } from "@/lib/geo";
 import { useDirectoryReturnPosition, useDirectoryState } from "@/hooks/use-directory-state";
 
+/** Body areas for the filter sidebar, each covering several procedure types from CaseCategoryNavigation. */
+const CASE_AREAS = [
+  { key: "face", en: "Face", zh: "面部", ru: "Лицо", es: "Rostro", types: ["eyes", "nose", "contour"] },
+  { key: "body", en: "Body", zh: "身体", ru: "Тело", es: "Cuerpo", types: ["body", "breast"] },
+  {
+    key: "non-surgical",
+    en: "Non-Surgical",
+    zh: "非手术",
+    ru: "Без операции",
+    es: "No quirúrgico",
+    sectionEn: "Skin & injectables",
+    sectionZh: "皮肤与注射",
+    sectionRu: "Кожа и инъекции",
+    sectionEs: "Piel e inyectables",
+    types: ["injectables", "laser", "tightening", "aging"],
+  },
+  { key: "hair", en: "Hair", zh: "毛发", ru: "Волосы", es: "Cabello", types: ["hair"] },
+  { key: "dental", en: "Dental", zh: "牙齿", ru: "Зубы", es: "Dental", types: ["veneers", "whitening", "smile"] },
+] as const;
+
 /** "56k" -> 56000；"1.2k" -> 1200；空串 -> 0 */
 const CASES_PAGE_SIZE = 24;
 
@@ -96,7 +116,7 @@ const Cases = () => {
       if (n) set.set(`type:${type}`, `${caseCategoryLabel(`type:${type}`, lang) ?? type} (${n})`);
     });
     // Keep a linked selection readable before its published records arrive.
-    if (activeTreatment && !set.has(activeTreatment))
+    if (activeTreatment && !activeTreatment.startsWith("area:") && !set.has(activeTreatment))
       set.set(activeTreatment, caseCategoryLabel(activeTreatment, lang) ?? translatedUiText(lang, activeTreatment));
     return Array.from(set, ([key, label]) => ({ key, label }));
   }, [ALL_CASES, lang, activeTreatment]);
@@ -131,7 +151,10 @@ const Cases = () => {
 
   const items = useMemo(() => {
     return ALL_CASES.filter((c) => {
-      if (!matchesCaseCategory(c, activeTreatment)) return false;
+      if (activeTreatment.startsWith("area:")) {
+        const types: readonly string[] = CASE_AREAS.find((area) => `area:${area.key}` === activeTreatment)?.types ?? [];
+        if (!types.includes(caseProcedureType(c) ?? "")) return false;
+      } else if (!matchesCaseCategory(c, activeTreatment)) return false;
       if (activeCity) {
         const city = caseCity.get(c.id);
         if (!city || activeCity !== city.en) return false;
@@ -323,14 +346,22 @@ const Cases = () => {
                 onClear={resetFilters}
                 groups={[
                   {
-                    id: "sort",
-                    title: c("Sort", "排序", "Сортировка", "Ordenar", "เรียงลำดับ", "Susun"),
-                    allLabel: "",
-                    value: sort,
-                    options: sortOptions,
-                    onChange: setSort,
+                    id: "area",
+                    title: c("Area", "部位", "Зона", "Zona", "บริเวณ", "Kawasan"),
+                    allLabel: c("All", "全部", "Все", "Todos", "ทั้งหมด", "Semua"),
+                    value: activeTreatment.startsWith("area:")
+                      ? activeTreatment
+                      : (() => {
+                          const area = CASE_AREAS.find((a) =>
+                            (a.types as readonly string[]).includes(activeTreatment.replace("type:", "")),
+                          );
+                          return area ? `area:${area.key}` : "";
+                        })(),
+                    options: CASE_AREAS.filter((area) =>
+                      treatments.some((t) => (area.types as readonly string[]).includes(t.key.replace("type:", ""))),
+                    ).map((area) => ({ key: `area:${area.key}`, label: c(area.en, area.zh, area.ru, area.es) })),
+                    onChange: setActiveTreatment,
                     variant: "chips",
-                    includeAll: false,
                   },
                   {
                     id: "treatment",
@@ -352,9 +383,32 @@ const Cases = () => {
                         "Semua prosedur",
                       ),
                     ),
-                    value: activeTreatment,
+                    value: activeTreatment.startsWith("area:") ? "" : activeTreatment,
                     options: treatments,
+                    sections: CASE_AREAS.filter(
+                      (area) => !activeTreatment.startsWith("area:") || activeTreatment === `area:${area.key}`,
+                    )
+                      .map((area) => ({
+                        title:
+                          "sectionEn" in area
+                            ? c(area.sectionEn, area.sectionZh, area.sectionRu, area.sectionEs)
+                            : c(area.en, area.zh, area.ru, area.es),
+                        options: treatments.filter((t) =>
+                          (area.types as readonly string[]).includes(t.key.replace("type:", "")),
+                        ),
+                      }))
+                      .filter((section) => section.options.length > 0),
                     onChange: setActiveTreatment,
+                  },
+                  {
+                    id: "sort",
+                    title: c("Sort", "排序", "Сортировка", "Ordenar", "เรียงลำดับ", "Susun"),
+                    allLabel: "",
+                    value: sort,
+                    options: sortOptions,
+                    onChange: setSort,
+                    variant: "chips",
+                    includeAll: false,
                   },
                   // { id: "stage", title: c("Recovery stage", "恢复阶段", "Этап восстановления", "Etapa de recuperación", "ระยะการฟื้นตัว", "Peringkat pemulihan"), allLabel: ((label: string) => `${label} (${ALL_CASES.length})`)(c("All recovery stages", "全部恢复阶段", "Все этапы восстановления", "Todas las etapas de recuperación", "ทุกระยะการฟื้นตัว", "Semua peringkat pemulihan"), value: activeStage, options: stageOptions, onChange: setActiveStage },
                   // { id: "city", title: c("City", "城市", "Город", "Ciudad", "เมือง", "Bandar"), allLabel: ((label: string) => `${label} (${ALL_CASES.length})`)(c("All cities", "全部城市", "Все города", "Todas las ciudades", "ทุกเมือง", "Semua bandar"), value: activeCity, options: cityOptions, onChange: setActiveCity, variant: "chips" },
