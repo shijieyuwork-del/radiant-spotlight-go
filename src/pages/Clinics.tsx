@@ -142,10 +142,13 @@ const Clinics = () => {
       <div className="min-h-screen bg-background">
         <AsiaNavbar />
         <main>
-          <section className="container pb-20 pt-6 md:pt-10" aria-labelledby="clinic-directory-title">
-            <ClinicConciergeIntro />
+          <section className="container flex flex-col pb-20 pt-6 md:pt-10" aria-labelledby="clinic-directory-title">
+            {/* Phones see the search and the list first; the service summary follows the list. */}
+            <div className="max-md:order-last max-md:mt-10">
+              <ClinicConciergeIntro />
+            </div>
 
-            <div className="sticky top-[6.25rem] z-30 mt-6 rounded-3xl border border-border/70 bg-background/95 p-3 shadow-soft backdrop-blur-xl md:top-[6.1rem] md:mt-8 md:p-4 xl:top-36">
+            <div className="sticky top-[4.25rem] z-30 rounded-3xl border border-border/70 bg-background/95 p-3 shadow-soft backdrop-blur-xl md:top-[6.1rem] md:mt-8 md:p-4 xl:top-36">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
                 <label className="relative block min-w-0 flex-1">
                   <span className="sr-only">
