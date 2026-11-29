@@ -365,7 +365,7 @@ export function caseProcedureType(item: Pick<TikTokItem, "treatment">): string |
       "body",
       /liposuction|lipo\b|tummy|body|bbl\b|butt|arm lift|thigh lift|mommy|panniculect|吸脂|身体|腹壁|提臀|上臂|大腿|产后塑形/,
     ],
-    ["injectables", /botox|botulin|filler|injectable|lip injection|肉毒|填充剂|玻尿酸|面部注射|注射类/],
+    ["injectables", /botox|botulin|filler|injectable|lip injection|肉毒|填充剂|玻尿酸|注射/],
     [
       "contour",
       /contour|facelift|face.?lift|neck.?lift|brow.?lift|lip.?lift|deep.?plane|chin|jaw|zygoma|otoplast|facial fat|fat graft|拉皮|面部轮廓|面部脂肪|面部提升|颈部提升|眉提升|唇提升|下巴|下颌|颧骨|耳廓/,
