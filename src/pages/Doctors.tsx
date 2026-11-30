@@ -28,7 +28,10 @@ type DirectoryDoctor = PublishedDoctor;
 
 const FEATURED_DOCTOR_ORDER = [
   ["li lin", "李林"],
-  ["xun wang", "王洵"],
+  ["xun wang", "wang xun", "王洵"],
+  ["wen yongjing", "文永靖"],
+  ["zhang jing"],
+  ["hou wei", "侯玮"],
 ];
 
 const featuredDoctorRank = (doctor: DirectoryDoctor) => {
