@@ -13,7 +13,11 @@ export type AnalyticsEventName =
   | "email_handoff"
   | "whatsapp_handoff"
   | "view_pricing"
-  | "expand_faq";
+  | "expand_faq"
+  | "scroll_25"
+  | "scroll_50"
+  | "scroll_75"
+  | "scroll_90";
 
 type SafeEventParams = {
   page_group?: string;
@@ -44,18 +48,52 @@ let googleTagsScheduled = false;
 // EEA (EU + Iceland, Liechtenstein and Norway), United Kingdom and Switzerland.
 // If Cloudflare cannot resolve a country, the visitor stays consent-required.
 const CONSENT_REQUIRED_COUNTRIES = new Set([
-  "AT", "BE", "BG", "HR", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR",
-  "GR", "HU", "IE", "IS", "IT", "LI", "LT", "LU", "LV", "MT", "NL", "NO",
-  "PL", "PT", "RO", "SE", "SI", "SK", "GB", "CH",
+  "AT",
+  "BE",
+  "BG",
+  "HR",
+  "CY",
+  "CZ",
+  "DE",
+  "DK",
+  "EE",
+  "ES",
+  "FI",
+  "FR",
+  "GR",
+  "HU",
+  "IE",
+  "IS",
+  "IT",
+  "LI",
+  "LT",
+  "LU",
+  "LV",
+  "MT",
+  "NL",
+  "NO",
+  "PL",
+  "PT",
+  "RO",
+  "SE",
+  "SI",
+  "SK",
+  "GB",
+  "CH",
 ]);
 
-const gtag = (...args: unknown[]) => {
+// gtag.js only acts on the real arguments object; a plain array is ignored.
+function gtag(..._args: unknown[]) {
   window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push(args);
-};
+  // eslint-disable-next-line prefer-rest-params
+  window.dataLayer.push(arguments);
+}
 
 const cleanValue = (value: string) =>
-  value.toLowerCase().replace(/[^a-z0-9_-]+/g, "_").slice(0, 48);
+  value
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "_")
+    .slice(0, 48);
 
 const pageGroup = (pathname: string) => {
   if (pathname.startsWith("/lp/")) return "treatment_landing";
@@ -150,9 +188,10 @@ const loadGa4 = () => {
 const loadGoogleTags = () => {
   if (!analyticsConfigured()) return;
   loadGtm();
-  // A configured GTM container owns GA4 delivery. Loading gtag.js as well adds
+  // The GTM container carries no tags, so GA4 is always loaded directly
+  // (see docs/ga4-gtm-setup.md). Do not add a GA4 tag inside GTM as well: it adds
   // another third-party bundle and can emit duplicate page views.
-  if (!hasGtm) loadGa4();
+  loadGa4();
 };
 
 const scheduleGoogleTags = () => {
@@ -245,6 +284,12 @@ const safeParams = (params: SafeEventParams) => {
   return result;
 };
 
+// Events carry the same grouped page address as page views, never the raw URL.
+const safeLocation = () => {
+  const safePath = analyticsPagePath(window.location.pathname);
+  return { page_location: window.location.origin + safePath, page_path: safePath };
+};
+
 export const trackEvent = (event: AnalyticsEventName, params: SafeEventParams = {}) => {
   if (!analyticsConfigured() || getAnalyticsConsent() !== "granted") return false;
   const payload = safeParams(params);
@@ -252,8 +297,8 @@ export const trackEvent = (event: AnalyticsEventName, params: SafeEventParams = 
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ event, ...payload });
   }
-  if (hasGa4 && !hasGtm) {
-    gtag("event", event, payload);
+  if (hasGa4) {
+    gtag("event", event, { ...payload, ...safeLocation() });
   }
   return true;
 };
@@ -271,7 +316,7 @@ export const trackPageView = (pathname: string) => {
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ event: "page_view", ...payload });
   }
-  if (hasGa4 && !hasGtm) {
+  if (hasGa4) {
     gtag("event", "page_view", payload);
   }
   return true;
