@@ -77,30 +77,47 @@ export const ConsultationDialog = ({
   ].filter(({ value }) => Boolean(value));
   const sentTo = contactMethod === "email" ? email.trim() : phone.trim();
   const sendingEmail = draft?.method === "email" && saved === "pending";
-  const headline = draft
-    ? saved === "yes"
-      ? copy.received
-      : sendingEmail
-        ? copy.sending
-        : copy.ready
-    : intent === "question"
-      ? copy.questionTitle
-      : intent === "care_plan"
-        ? copy.carePlanTitle
-        : subject
-          ? withConsultationSubject(copy.aboutHeadline, subject)
-          : copy.headline;
-  const description = draft
-    ? saved === "yes"
-      ? (draft.method === "email" ? copy.receivedEmail : copy.receivedWhatsapp).replace("{contact}", sentTo)
-      : sendingEmail
-        ? ""
-        : copy.readyDescription
-    : intent === "question"
-      ? copy.questionIntro
-      : intent === "care_plan"
-        ? copy.carePlanIntro
-        : copy.channelIntro;
+  const pick = (en: string, zh: string, ru: string, es: string) =>
+    lang === "zh" ? zh : lang === "ru" ? ru : lang === "es" ? es : en;
+  const choosing = !draft && !intent;
+  const headline = choosing
+    ? pick(
+        "Your free consultation starts here",
+        "免费咨询，从这里开始",
+        "Бесплатная консультация начинается здесь",
+        "Tu consulta gratuita empieza aquí",
+      )
+    : draft
+      ? saved === "yes"
+        ? copy.received
+        : sendingEmail
+          ? copy.sending
+          : copy.ready
+      : intent === "question"
+        ? copy.questionTitle
+        : intent === "care_plan"
+          ? copy.carePlanTitle
+          : subject
+            ? withConsultationSubject(copy.aboutHeadline, subject)
+            : copy.headline;
+  const description = choosing
+    ? pick(
+        "Real people. Real answers. Pick one.",
+        "真人回复，真实解答。二选一。",
+        "Живые люди. Реальные ответы. Выберите способ.",
+        "Personas reales. Respuestas reales. Elige uno.",
+      )
+    : draft
+      ? saved === "yes"
+        ? (draft.method === "email" ? copy.receivedEmail : copy.receivedWhatsapp).replace("{contact}", sentTo)
+        : sendingEmail
+          ? ""
+          : copy.readyDescription
+      : intent === "question"
+        ? copy.questionIntro
+        : intent === "care_plan"
+          ? copy.carePlanIntro
+          : copy.channelIntro;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -342,33 +359,45 @@ export const ConsultationDialog = ({
             />
           </>
         ) : !intent ? (
-          <div className="space-y-3 p-5 sm:p-6">
-            <button
-              type="button"
-              onClick={chooseEmail}
-              className="flex w-full items-start gap-3 rounded-2xl border border-border bg-card p-4 text-left transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Mail className="mt-1 size-5 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold">{copy.emailOptionTitle}</span>
-                <span className="mt-1 block text-sm text-muted-foreground">{copy.emailOptionDescription}</span>
-              </span>
-              <ArrowRight className="mt-1 size-4 shrink-0" aria-hidden="true" />
-            </button>
+          <div className="grid gap-3 p-5 sm:grid-cols-2 sm:p-6">
             <a
               href={whatsappUrl(liveChatMessage)}
               target="_blank"
               rel="noopener noreferrer"
               onClick={startLiveChat}
-              className="flex w-full items-start gap-3 rounded-2xl border border-border bg-card p-4 text-left transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl bg-[#25D366] p-5 text-center text-white shadow-soft transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <MessageCircle className="mt-1 size-5 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold">{copy.whatsappOptionTitle}</span>
-                <span className="mt-1 block text-sm text-muted-foreground">{copy.whatsappOptionDescription}</span>
+              <MessageCircle className="size-7" aria-hidden="true" />
+              <span className="text-lg font-bold">
+                {pick("WhatsApp us", "WhatsApp 咨询", "Написать в WhatsApp", "Escríbenos por WhatsApp")}
               </span>
-              <ArrowRight className="mt-1 size-4 shrink-0" aria-hidden="true" />
+              <span className="text-sm text-white/90">
+                {pick(
+                  "Chat live with a real person",
+                  "真人在线，实时聊",
+                  "Живой чат с человеком",
+                  "Chat en vivo con una persona real",
+                )}
+              </span>
             </a>
+            <button
+              type="button"
+              onClick={chooseEmail}
+              className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-foreground bg-card p-5 text-center transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Mail className="size-7" aria-hidden="true" />
+              <span className="text-lg font-bold">
+                {pick("Email us", "邮件咨询", "Написать на email", "Escríbenos un email")}
+              </span>
+              <span className="text-sm text-muted-foreground">
+                {pick(
+                  "Ask anything, get a personal reply",
+                  "随便问，一对一回复",
+                  "Задайте вопрос и получите личный ответ",
+                  "Pregunta lo que quieras y recibe respuesta personal",
+                )}
+              </span>
+            </button>
           </div>
         ) : (
           <form ref={formRef} onSubmit={prepareMessage} noValidate className="space-y-4 p-5 sm:p-6">
@@ -547,19 +576,21 @@ export const ConsultationDialog = ({
             <p className="text-xs text-muted-foreground">{copy.privacy}</p>
           </form>
         )}
-        <div className="space-y-4 border-t border-border px-5 py-5 sm:px-6">
-          <dl className="space-y-3 text-xs leading-relaxed">
-            <div>
-              <dt className="font-semibold">{policy.initialTitle}</dt>
-              <dd className="mt-1 text-muted-foreground">{policy.initialText}</dd>
-            </div>
-            <div>
-              <dt className="font-semibold">{policy.depositTitle}</dt>
-              <dd className="mt-1 text-muted-foreground">{policy.depositSummary}</dd>
-            </div>
-          </dl>
-          <MedicalDisclaimer variant="inline" className="rounded-xl bg-muted/50 px-3 py-2" />
-        </div>
+        {!choosing && (
+          <div className="space-y-4 border-t border-border px-5 py-5 sm:px-6">
+            <dl className="space-y-3 text-xs leading-relaxed">
+              <div>
+                <dt className="font-semibold">{policy.initialTitle}</dt>
+                <dd className="mt-1 text-muted-foreground">{policy.initialText}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold">{policy.depositTitle}</dt>
+                <dd className="mt-1 text-muted-foreground">{policy.depositSummary}</dd>
+              </div>
+            </dl>
+            <MedicalDisclaimer variant="inline" className="rounded-xl bg-muted/50 px-3 py-2" />
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );
