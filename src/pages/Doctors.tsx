@@ -89,6 +89,20 @@ const Experts = () => {
           .abortSignal(signal);
         if (error) throw error;
         for (const row of data ?? []) if (row.doctor_id) counts[row.doctor_id] = (counts[row.doctor_id] ?? 0) + 1;
+        if ((data ?? []).length < 1000) break;
+      }
+      // Before-and-after photo sets count as published cases too.
+      for (let offset = 0; ; offset += 1000) {
+        const { data, error } = await client
+          .from("before_after_cases")
+          .select("doctor_id")
+          .eq("status", "published")
+          .not("doctor_id", "is", null)
+          .order("id")
+          .range(offset, offset + 999)
+          .abortSignal(signal);
+        if (error) throw error;
+        for (const row of data ?? []) if (row.doctor_id) counts[row.doctor_id] = (counts[row.doctor_id] ?? 0) + 1;
         if ((data ?? []).length < 1000) return counts;
       }
     },
@@ -456,10 +470,10 @@ const Experts = () => {
                           {(caseCounts?.[d.id] ?? 0) > 0 && (
                             <p className="mt-2 text-xs font-semibold text-brand">
                               {c(
-                                `${caseCounts?.[d.id]} published case videos`,
-                                `${caseCounts?.[d.id]} 个已发布案例视频`,
-                                `Видео случаев: ${caseCounts?.[d.id]}`,
-                                `${caseCounts?.[d.id]} videos de casos publicados`,
+                                `${caseCounts?.[d.id]} published cases`,
+                                `${caseCounts?.[d.id]} 个已发布案例`,
+                                `Опубликованные случаи: ${caseCounts?.[d.id]}`,
+                                `${caseCounts?.[d.id]} casos publicados`,
                               )}
                             </p>
                           )}
