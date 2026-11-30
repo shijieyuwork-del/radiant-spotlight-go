@@ -99,8 +99,15 @@ const HomeV2 = () => {
         <main className="home-content-flow">
           <Hero />
           <PlatformStats />
-          <PlatformSteps />
-          <RealResults />
+          {/* Phones show the before-and-after photos ahead of the four steps. */}
+          <div className="relative z-[1] flex flex-col">
+            <div className="max-md:order-2">
+              <PlatformSteps />
+            </div>
+            <div className="max-md:order-1">
+              <RealResults />
+            </div>
+          </div>
           <LoadOnApproach server={null} fallback={<div className="home-section-reserve" aria-hidden="true" />}>
             <PatientStoriesSection />
           </LoadOnApproach>
