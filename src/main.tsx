@@ -21,6 +21,46 @@ if (import.meta.hot) {
 }
 
 bootstrapAnalytics();
+
+// Discourage saving case photos and videos: no right-click menu, no dragging, no
+// long-press save, and no download button on videos. Admin pages are left alone.
+const isAdminPath = () => window.location.pathname.startsWith("/admin");
+const isMedia = (target: EventTarget | null) =>
+  target instanceof HTMLImageElement || target instanceof HTMLVideoElement || target instanceof HTMLCanvasElement;
+document.addEventListener(
+  "contextmenu",
+  (event) => {
+    if (!isAdminPath() && isMedia(event.target)) event.preventDefault();
+  },
+  true,
+);
+document.addEventListener(
+  "dragstart",
+  (event) => {
+    if (!isAdminPath() && isMedia(event.target)) event.preventDefault();
+  },
+  true,
+);
+const protectVideos = (root: ParentNode) => {
+  if (isAdminPath()) return;
+  root.querySelectorAll?.("video").forEach((video) => {
+    video.setAttribute("controlsList", "nodownload noremoteplayback");
+    video.setAttribute("disablePictureInPicture", "");
+  });
+};
+const mediaGuardStyle = document.createElement("style");
+mediaGuardStyle.textContent =
+  "img,video{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}";
+document.head.appendChild(mediaGuardStyle);
+protectVideos(document);
+new MutationObserver((records) => {
+  for (const record of records)
+    record.addedNodes.forEach((node) => {
+      if (node instanceof HTMLVideoElement) protectVideos(node.parentNode ?? document);
+      else if (node instanceof Element) protectVideos(node);
+    });
+}).observe(document.documentElement, { childList: true, subtree: true });
+
 const mount = document.getElementById("root")!;
 let started = false;
 const start = () => {
