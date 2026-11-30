@@ -49,7 +49,7 @@ export const ConsultationDialog = ({
   const { lang } = useAsia();
   const copy = getConsultationPickerCopy(lang);
   const policy = getCoordinationPolicy(lang);
-  const [intent, setIntent] = useState<Intent | null>(ctx.intent ?? null);
+  const [intent, setIntent] = useState<Intent | null>(null);
   const [contactMethod, setContactMethod] = useState<ContactMethod>("email");
   /** Set when the visitor picked "Send us an email" on the first screen, so the form only asks for email. */
   const [emailOnly, setEmailOnly] = useState(false);
@@ -148,6 +148,12 @@ export const ConsultationDialog = ({
   const liveChatMessage = [copy.questionMessage, ...contextRows.map(({ label, value }) => `${label}: ${value}`)].join(
     "\n",
   );
+  const emailSubject = `${pick("Consultation request", "咨询请求", "Запрос на консультацию", "Solicitud de consulta")}${subject ? ` — ${subject}` : ""}`;
+  const emailHref = `mailto:contact@sinoaesthetics.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(liveChatMessage)}`;
+  const startEmail = () => {
+    trackEvent("email_handoff", { source: ctx.source || "site_cta", option: "direct_email" });
+    onOpenChange(false);
+  };
   const startLiveChat = () => {
     trackEvent("whatsapp_handoff", { source: ctx.source || "site_cta", option: "live_chat" });
     onOpenChange(false);
@@ -380,24 +386,17 @@ export const ConsultationDialog = ({
                 )}
               </span>
             </a>
-            <button
-              type="button"
-              onClick={chooseEmail}
+            <a
+              href={emailHref}
+              onClick={startEmail}
               className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-foreground bg-card p-5 text-center transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Mail className="size-7" aria-hidden="true" />
               <span className="text-lg font-bold">
                 {pick("Email us", "邮件咨询", "Написать на email", "Escríbenos un email")}
               </span>
-              <span className="text-sm text-muted-foreground">
-                {pick(
-                  "Ask anything, get a personal reply",
-                  "随便问，一对一回复",
-                  "Задайте вопрос и получите личный ответ",
-                  "Pregunta lo que quieras y recibe respuesta personal",
-                )}
-              </span>
-            </button>
+              <span className="break-all text-sm font-semibold text-foreground">contact@sinoaesthetics.com</span>
+            </a>
           </div>
         ) : (
           <form ref={formRef} onSubmit={prepareMessage} noValidate className="space-y-4 p-5 sm:p-6">
