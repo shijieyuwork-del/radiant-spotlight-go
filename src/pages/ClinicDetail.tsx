@@ -20,36 +20,50 @@ import { useClinicDirectory } from "@/hooks/use-clinic-directory";
 import { useAsia } from "@/lib/asia-i18n";
 import { asiaCopy } from "@/lib/asia-copy";
 import { clinicPageMeta } from "@/lib/clinic-seo";
-import LinkedCaseLinks from "@/components/cases/LinkedCaseLinks";
+import { caseCoverUrl, caseFacts, casePath } from "@/lib/case-seo";
 import { getBrowserClient } from "@/lib/browser-client";
 import { signedUrls } from "@/lib/storage-urls";
 import { localizedField, type Lang } from "@/lib/i18n-content";
 import { isBeforeAfterCaseVisible } from "@/hooks/use-before-after";
 
 type ClinicCaseDoctor = { id: string; name: string; i18n: unknown };
-type ClinicCasePhoto = { id: string; url: string; procedure: string };
+type ClinicCaseVideo = { id: string; procedure: string | null; city: string | null; i18n: unknown };
+type ClinicCaseThumb = { id: string; url: string; label: string; video?: ClinicCaseVideo };
 
-/** Each listed expert's published before-and-after photos and case videos, grouped by expert. */
-function ClinicDoctorCases({ doctors, lang }: { doctors: ClinicCaseDoctor[]; lang: Lang }) {
+/**
+ * Published cases grouped by expert: up to four thumbnails each (photo sets first, then case videos)
+ * and one link to the full list on the expert's profile. Experts without cases are not listed.
+ */
+function ClinicDoctorCases({ doctors, lang, title }: { doctors: ClinicCaseDoctor[]; lang: Lang; title: string }) {
   const ids = doctors
     .map((doctor) => doctor.id)
     .sort()
     .join(",");
-  const [photos, setPhotos] = useState<Record<string, ClinicCasePhoto[]>>({});
+  const [thumbs, setThumbs] = useState<Record<string, ClinicCaseThumb[]>>({});
   const [counts, setCounts] = useState<Record<string, number>>({});
   useEffect(() => {
     let active = true;
     if (!ids) return;
     void (async () => {
       const client = await getBrowserClient();
-      const { data } = await client
-        .from("before_after_cases")
-        .select("id,doctor_id,after_path,procedure,i18n,created_at")
-        .eq("status", "published")
-        .in("doctor_id", ids.split(","))
-        .order("created_at", { ascending: false });
-      const rows = (
-        (data ?? []) as {
+      const idList = ids.split(",");
+      const [photoResult, videoResult] = await Promise.all([
+        client
+          .from("before_after_cases")
+          .select("id,doctor_id,after_path,procedure,i18n,created_at")
+          .eq("status", "published")
+          .in("doctor_id", idList)
+          .order("created_at", { ascending: false }),
+        client
+          .from("videos")
+          .select("id,doctor_id,cover_path,procedure,city,i18n,created_at")
+          .eq("status", "published")
+          .in("doctor_id", idList)
+          .order("created_at", { ascending: false })
+          .order("id"),
+      ]);
+      const photoRows = (
+        (photoResult.data ?? []) as {
           id: string;
           doctor_id: string | null;
           after_path: string;
@@ -57,9 +71,19 @@ function ClinicDoctorCases({ doctors, lang }: { doctors: ClinicCaseDoctor[]; lan
           i18n: unknown;
         }[]
       ).filter((row) => row.doctor_id && isBeforeAfterCaseVisible(row.id));
+      const videoRows = (
+        (videoResult.data ?? []) as {
+          id: string;
+          doctor_id: string | null;
+          cover_path: string | null;
+          procedure: string | null;
+          city: string | null;
+          i18n: unknown;
+        }[]
+      ).filter((row) => row.doctor_id);
       const total: Record<string, number> = {};
-      const picked: typeof rows = [];
-      for (const row of rows) {
+      const picked: typeof photoRows = [];
+      for (const row of photoRows) {
         const key = row.doctor_id as string;
         total[key] = (total[key] ?? 0) + 1;
         if (total[key] <= 4) picked.push(row);
@@ -68,80 +92,97 @@ function ClinicDoctorCases({ doctors, lang }: { doctors: ClinicCaseDoctor[]; lan
         "before-after",
         picked.map((row) => row.after_path),
       );
-      const grouped: Record<string, ClinicCasePhoto[]> = {};
+      const grouped: Record<string, ClinicCaseThumb[]> = {};
       picked.forEach((row, index) => {
         const key = row.doctor_id as string;
         (grouped[key] ??= []).push({
           id: row.id,
           url: urls[index] ?? "",
-          procedure: localizedField(row.i18n, "procedure", lang, row.procedure ?? ""),
+          label: localizedField(row.i18n, "procedure", lang, row.procedure ?? ""),
         });
       });
+      for (const row of videoRows) {
+        const key = row.doctor_id as string;
+        total[key] = (total[key] ?? 0) + 1;
+        const list = (grouped[key] ??= []);
+        if (list.length < 4 && row.cover_path) {
+          list.push({
+            id: row.id,
+            url: caseCoverUrl({ id: row.id, cover_path: row.cover_path }),
+            label: caseFacts(row, lang).procedure,
+            video: { id: row.id, procedure: row.procedure, city: row.city, i18n: row.i18n },
+          });
+        }
+      }
       if (active) {
         setCounts(total);
-        setPhotos(grouped);
+        setThumbs(grouped);
       }
     })().catch(() => undefined);
     return () => {
       active = false;
     };
   }, [ids, lang]);
+  const withCases = doctors.filter((doctor) => (counts[doctor.id] ?? 0) > 0);
+  if (withCases.length === 0) return null;
   return (
-    <div className="mt-4 space-y-8">
-      {doctors.map((doctor) => {
-        const name = localizedField(doctor.i18n, "name", lang, doctor.name);
-        const list = photos[doctor.id] ?? [];
-        const total = counts[doctor.id] ?? 0;
-        const profile = `/doctors/profile/${doctor.id}`;
-        return (
-          <div key={doctor.id} className="border-t border-border/70 pt-6 first:border-t-0 first:pt-0">
-            <h3 className="text-lg font-medium">
-              <Link to={profile} className="hover:underline">
-                {name}
-              </Link>
-            </h3>
-            {list.length > 0 && (
-              <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {list.map((photo) => (
-                  <li key={photo.id}>
-                    <Link
-                      to={profile}
-                      className="block overflow-hidden rounded-xl border border-border/70 hover:border-primary/50"
-                    >
-                      {photo.url ? (
-                        <img
-                          src={photo.url}
-                          alt={`${photo.procedure} · ${name}`}
-                          loading="lazy"
-                          className="aspect-square w-full object-cover"
-                        />
-                      ) : (
-                        <div className="aspect-square w-full bg-muted" />
-                      )}
-                      <span className="block truncate px-2 py-1.5 text-xs text-muted-foreground">
-                        {photo.procedure}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <LinkedCaseLinks doctorIds={[doctor.id]} />
-            {total > 0 && (
-              <Link to={profile} className="mt-3 inline-flex text-sm text-brand underline underline-offset-4">
-                {lang === "zh"
-                  ? `查看全部 ${total} 组术前术后对比`
-                  : lang === "ru"
-                    ? `Все случаи до и после: ${total}`
-                    : lang === "es"
-                      ? `Ver los ${total} casos de antes y después`
-                      : `View all ${total} before & after cases`}
-              </Link>
-            )}
-          </div>
-        );
-      })}
-    </div>
+    <section>
+      <h2 className="font-display text-2xl">{title}</h2>
+      <div className="mt-4 space-y-8">
+        {withCases.map((doctor) => {
+          const name = localizedField(doctor.i18n, "name", lang, doctor.name);
+          const list = thumbs[doctor.id] ?? [];
+          const total = counts[doctor.id] ?? 0;
+          const profile = `/doctors/profile/${doctor.id}`;
+          return (
+            <div key={doctor.id} className="border-t border-border/70 pt-6 first:border-t-0 first:pt-0">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 className="text-lg font-medium">
+                  <Link to={profile} className="hover:underline">
+                    {name}
+                  </Link>
+                </h3>
+                <Link to={profile} className="text-sm text-brand underline underline-offset-4">
+                  {lang === "zh"
+                    ? `查看全部 ${total} 个案例`
+                    : lang === "ru"
+                      ? `Все случаи: ${total}`
+                      : lang === "es"
+                        ? `Ver los casos (${total})`
+                        : total === 1
+                          ? "View the case"
+                          : `View all ${total} cases`}
+                </Link>
+              </div>
+              {list.length > 0 && (
+                <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {list.map((thumb) => (
+                    <li key={thumb.id}>
+                      <Link
+                        to={thumb.video ? casePath(thumb.video, doctor) : profile}
+                        className="block overflow-hidden rounded-xl border border-border/70 hover:border-primary/50"
+                      >
+                        {thumb.url ? (
+                          <img
+                            src={thumb.url}
+                            alt={`${thumb.label} · ${name}`}
+                            loading="lazy"
+                            className="aspect-square w-full object-cover"
+                          />
+                        ) : (
+                          <div className="aspect-square w-full bg-muted" />
+                        )}
+                        <span className="block truncate px-2 py-1.5 text-xs text-muted-foreground">{thumb.label}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -309,14 +350,11 @@ export default function ClinicDetail() {
               </p>
             </section>
             <ClinicExperts doctors={experts} isLoading={isLoading} isError={isError} retry={() => void refetch()} />
-            {experts.length > 0 && (
-              <section>
-                <h2 className="font-display text-2xl">
-                  {c("Published cases", "已发布案例", "Опубликованные случаи", "Casos publicados")}
-                </h2>
-                <ClinicDoctorCases doctors={experts} lang={lang} />
-              </section>
-            )}
+            <ClinicDoctorCases
+              doctors={experts}
+              lang={lang}
+              title={c("Published cases", "已发布案例", "Опубликованные случаи", "Casos publicados")}
+            />
           </div>
 
           <aside
