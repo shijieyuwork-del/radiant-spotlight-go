@@ -36,12 +36,10 @@ export function ProcedureRecords({
   const zh = lang === "zh";
   // The videos-only block sits near the top of a page, so it shows one short batch until asked for more.
   const compact = part === "videos";
-  const server = typeof window === "undefined";
   const doctors = procedureExperts(data, slug, citySlug).slice(0, citySlug ? undefined : 6);
   const [shown, setShown] = useState(limit);
   const allVideos = procedureCases(data, slug, citySlug);
-  // Static HTML of the compact block lists every case, so each case page stays linked from the procedure page.
-  const videos = compact && server ? allVideos : allVideos.slice(0, shown);
+  const videos = allVideos.slice(0, shown);
   const remaining = allVideos.length - shown;
   const doctorsSection = doctors.length > 0 && (
     <section className="mt-10 border-t border-border pt-8">
@@ -111,20 +109,18 @@ export function ProcedureRecords({
           compact ? "mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4" : "mt-5 grid grid-cols-2 gap-4 lg:grid-cols-3"
         }
       >
-        {videos.map((v, index) => {
+        {videos.map((v) => {
           const doc = data.doctors.find((d) => d.id === v.doctor_id);
           const facts = caseFacts(v, lang);
           return (
             <li key={v.id} className="overflow-hidden rounded-lg border border-border bg-card">
-              {(!server || index < limit) && (
-                <LazyVideo
-                  controls
-                  src={caseMediaUrl(v.id, "video")}
-                  poster={caseCoverUrl(v)}
-                  alt={`${facts.procedure} · ${facts.city}`}
-                  className="aspect-[9/16] max-h-[28rem] w-full bg-muted"
-                />
-              )}
+              <LazyVideo
+                controls
+                src={caseMediaUrl(v.id, "video")}
+                poster={caseCoverUrl(v)}
+                alt={`${facts.procedure} · ${facts.city}`}
+                className="aspect-[9/16] max-h-[28rem] w-full bg-muted"
+              />
               <Link
                 to={casePath(v, doc)}
                 className={
