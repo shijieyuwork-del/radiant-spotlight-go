@@ -3,6 +3,8 @@ import { GALLERY_CASES } from "@/data/galleryCases";
 import { usePublishedVideos } from "@/hooks/use-published-videos";
 import { caseProcedureType } from "@/components/CaseCategoryNavigation";
 import ProcedureGuideSections from "@/components/ProcedureGuideSections";
+import { useTreatmentRecords } from "@/hooks/use-treatment-records";
+import { procedureCases, procedureExperts } from "@/lib/treatment-city-seo";
 import { PROCEDURE_BRIEFS } from "@/data/procedureGuides";
 import { consultationHandoffUrl } from "@/lib/consultation-handoff";
 import { Link, useParams } from "react-router-dom";
@@ -737,6 +739,11 @@ const CatalogProcedureDetail = ({
         ? education.risksEs
         : education.risksEn;
   const consultationQuestions = treatment ? (zh ? treatment.askZh : treatment.askEn) : null;
+  // The hero only offers a jump link to records this procedure actually has.
+  const { data: records } = useTreatmentRecords();
+  const recordSlug = procedureSlug(procedure.en);
+  const hasCases = Boolean(records && procedureCases(records, recordSlug).length > 0);
+  const hasExperts = Boolean(records && procedureExperts(records, recordSlug).length > 0);
   const schema = {
     "@context": "https://schema.org",
     "@type": "MedicalWebPage",
@@ -785,18 +792,17 @@ const CatalogProcedureDetail = ({
             <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted-foreground">{description}</p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
               <QuoteCtaButton quoteCtx={{ procedure: procedure.en, source: "treatment_hero" }} />
-              <a
-                href="#procedure-cases"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-foreground/25 px-6 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
-              >
-                {c(
-                  "See surgeons and real cases",
-                  "查看专家与真实案例",
-                  "Эксперты и реальные случаи",
-                  "Ver expertos y casos reales",
-                )}
-                <ArrowRight className="size-4" />
-              </a>
+              {(hasCases || hasExperts) && (
+                <a
+                  href={hasCases ? "#procedure-cases" : "#procedure-experts"}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-foreground/25 px-6 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+                >
+                  {hasCases
+                    ? c("See real cases", "查看真实案例", "Реальные случаи", "Ver casos reales")
+                    : c("See partner experts", "查看合作专家", "Эксперты-партнёры", "Ver expertos asociados")}
+                  <ArrowRight className="size-4" />
+                </a>
+              )}
             </div>
             <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
               {c(
@@ -828,6 +834,10 @@ const CatalogProcedureDetail = ({
                 {c("Editorial policy", "编辑政策", "Редакционная политика", "Política editorial")}
               </Link>
             </div>
+          </div>
+
+          <div id="procedure-cases" className="scroll-mt-28 xl:scroll-mt-44">
+            <TreatmentRecordLinks procedureSlug={procedureSlug(procedure.en)} part="videos" />
           </div>
 
           <section className="mt-8 rounded-[2rem] border border-border/70 bg-card p-5 shadow-soft md:p-8">
@@ -1006,6 +1016,95 @@ const CatalogProcedureDetail = ({
               </div>
             </section>
           )}
+
+          <div id="procedure-experts" className="scroll-mt-28 xl:scroll-mt-44">
+            <TreatmentRecordLinks procedureSlug={procedureSlug(procedure.en)} part="experts" />
+          </div>
+
+          <section className="mt-10 rounded-[2rem] border border-border/70 bg-card p-5 shadow-soft md:p-8">
+            <h2 className="font-display text-2xl font-medium tracking-tight md:text-3xl">
+              {c(
+                `Travelling to China for ${procedure.en.toLowerCase()}`,
+                `赴华做${procedure.zh}：常见安排`,
+                `Поездка в Китай: ${procedure.en.toLowerCase()}`,
+                `Viajar a China para ${procedure.en.toLowerCase()}`,
+              )}
+            </h2>
+            <div className="mt-4">
+              {(zh
+                ? [
+                    ["出发前可以先和专家沟通吗？", "可以。我们安排带翻译的视频面诊，你可以先提问，觉得放心再决定。"],
+                    [
+                      "费用怎么支付？",
+                      "首次沟通免费，我们不向你收取服务费。如使用接送机，出发前收取 100 美元押金，手术当天退还。医疗费用直接支付给医院，医院会在你订机票前书面确认价格和包含项目。",
+                    ],
+                    ["不会中文怎么办？", "协调员用你的语言沟通，就诊和手术当天都会陪同。"],
+                    [
+                      "抵达后有哪些安排？",
+                      "我们安排机场接机；符合条件的行程由我们承担首两晚酒店。机票和额外酒店另计。",
+                    ],
+                    [
+                      "需要签证吗？应该停留多久？",
+                      "签证要求取决于你的护照，停留时间取决于术式和恢复情况。何时适合乘机由接诊专家确认，订机票前请先问清楚。",
+                    ],
+                  ]
+                : [
+                    [
+                      "Can I talk to the surgeon before I travel?",
+                      "Yes. We arrange a video consultation with an interpreter, so you can ask your questions first and decide only when you are comfortable.",
+                    ],
+                    [
+                      "How does payment work?",
+                      "The first conversation is free, and we charge you no service fee. If you use our airport pickup, we collect a $100 deposit before you travel and return it on surgery day. Medical fees are paid directly to the hospital, which confirms your price and what it includes in writing before you book a flight.",
+                    ],
+                    [
+                      "I do not speak Chinese. Is that a problem?",
+                      "No. Your coordinator writes in your language and goes with you to clinic visits and on surgery day.",
+                    ],
+                    [
+                      "What is arranged when I arrive?",
+                      "We arrange airport pickup, and on eligible journeys your first two hotel nights are on us. Flights and extra hotel nights are separate.",
+                    ],
+                    [
+                      "Do I need a visa, and how long should I stay?",
+                      "Visa rules depend on your passport, and the length of stay depends on the technique and your recovery. Your surgeon confirms when you are fit to fly, so ask before you book flights.",
+                    ],
+                  ]
+              ).map(([question, answer]) => (
+                <details key={question} className="border-b border-border/60 py-4 last:border-b-0">
+                  <summary className="cursor-pointer font-medium">{question}</summary>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{answer}</p>
+                </details>
+              ))}
+            </div>
+            <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm text-brand">
+              <li>
+                <Link to="/medical-tourism-china/visa" className="underline underline-offset-4">
+                  {c(
+                    "Visa guide for medical travel to China",
+                    "赴华就医签证指南",
+                    "Визы для медицинской поездки в Китай",
+                    "Guía de visados para viajar a China",
+                  )}
+                </Link>
+              </li>
+              <li>
+                <Link to="/medical-tourism-china/checklist" className="underline underline-offset-4">
+                  {c("Pre-travel checklist", "出发前清单", "Чек-лист перед поездкой", "Lista previa al viaje")}
+                </Link>
+              </li>
+              <li>
+                <Link to="/international-patients" className="underline underline-offset-4">
+                  {c(
+                    "International visitor guides",
+                    "国际访客指南",
+                    "Гиды для иностранных пациентов",
+                    "Guías para visitantes internacionales",
+                  )}
+                </Link>
+              </li>
+            </ul>
+          </section>
 
           <ProcedureGuideSections name={procedure.en} category={procedure.categoryEn} zh={zh} treatment={treatment} />
 
@@ -1195,94 +1294,7 @@ const CatalogProcedureDetail = ({
               </li>
             </ul>
           </section>
-          <div id="procedure-cases" className="scroll-mt-28 xl:scroll-mt-44">
-            <TreatmentRecordLinks procedureSlug={procedureSlug(procedure.en)} />
-          </div>
 
-          <section className="mt-10 rounded-[2rem] border border-border/70 bg-card p-5 shadow-soft md:p-8">
-            <h2 className="font-display text-2xl font-medium tracking-tight md:text-3xl">
-              {c(
-                `Travelling to China for ${procedure.en.toLowerCase()}`,
-                `赴华做${procedure.zh}：常见安排`,
-                `Поездка в Китай: ${procedure.en.toLowerCase()}`,
-                `Viajar a China para ${procedure.en.toLowerCase()}`,
-              )}
-            </h2>
-            <div className="mt-4">
-              {(zh
-                ? [
-                    ["出发前可以先和专家沟通吗？", "可以。我们安排带翻译的视频面诊，你可以先提问，觉得放心再决定。"],
-                    [
-                      "费用怎么支付？",
-                      "首次沟通免费。出发前收取 200 美元协调押金，手术当天退还。医疗费用直接支付给医院，医院会在你订机票前书面确认价格和包含项目。",
-                    ],
-                    ["不会中文怎么办？", "协调员用你的语言沟通，就诊和手术当天都会陪同。"],
-                    [
-                      "抵达后有哪些安排？",
-                      "我们安排机场接机；符合条件的行程由我们承担首两晚酒店。机票和额外酒店另计。",
-                    ],
-                    [
-                      "需要签证吗？应该停留多久？",
-                      "签证要求取决于你的护照，停留时间取决于术式和恢复情况。何时适合乘机由接诊专家确认，订机票前请先问清楚。",
-                    ],
-                  ]
-                : [
-                    [
-                      "Can I talk to the surgeon before I travel?",
-                      "Yes. We arrange a video consultation with an interpreter, so you can ask your questions first and decide only when you are comfortable.",
-                    ],
-                    [
-                      "How does payment work?",
-                      "The first conversation is free. Before you depart we collect a $200 coordination deposit, returned to you on surgery day. Medical fees are paid directly to the hospital, which confirms your price and what it includes in writing before you book a flight.",
-                    ],
-                    [
-                      "I do not speak Chinese. Is that a problem?",
-                      "No. Your coordinator writes in your language and goes with you to clinic visits and on surgery day.",
-                    ],
-                    [
-                      "What is arranged when I arrive?",
-                      "We arrange airport pickup, and on eligible journeys your first two hotel nights are on us. Flights and extra hotel nights are separate.",
-                    ],
-                    [
-                      "Do I need a visa, and how long should I stay?",
-                      "Visa rules depend on your passport, and the length of stay depends on the technique and your recovery. Your surgeon confirms when you are fit to fly, so ask before you book flights.",
-                    ],
-                  ]
-              ).map(([question, answer]) => (
-                <details key={question} className="border-b border-border/60 py-4 last:border-b-0">
-                  <summary className="cursor-pointer font-medium">{question}</summary>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{answer}</p>
-                </details>
-              ))}
-            </div>
-            <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm text-brand">
-              <li>
-                <Link to="/medical-tourism-china/visa" className="underline underline-offset-4">
-                  {c(
-                    "Visa guide for medical travel to China",
-                    "赴华就医签证指南",
-                    "Визы для медицинской поездки в Китай",
-                    "Guía de visados para viajar a China",
-                  )}
-                </Link>
-              </li>
-              <li>
-                <Link to="/medical-tourism-china/checklist" className="underline underline-offset-4">
-                  {c("Pre-travel checklist", "出发前清单", "Чек-лист перед поездкой", "Lista previa al viaje")}
-                </Link>
-              </li>
-              <li>
-                <Link to="/international-patients" className="underline underline-offset-4">
-                  {c(
-                    "International visitor guides",
-                    "国际访客指南",
-                    "Гиды для иностранных пациентов",
-                    "Guías para visitantes internacionales",
-                  )}
-                </Link>
-              </li>
-            </ul>
-          </section>
           <ProcedureVideoRow procedure={`${procedure.en} ${procedure.categoryEn}`} lang={lang} fmt={fmt} />
 
           <section className="mt-8 rounded-3xl bg-muted/45 p-6 md:p-8">
