@@ -13,7 +13,8 @@ import {
   Stethoscope,
   Video,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import AsiaNavbar from "@/components/AsiaNavbar";
 import Footer from "@/components/Footer";
 import PageMeta from "@/components/PageMeta";
@@ -167,6 +168,15 @@ const Packages = () => {
   const policy = getCoordinationPolicy(lang);
   const c = <T,>(en: T, zh: T, ru: T, es?: T) => asiaCopy(lang, { en, zh, ru, es });
   const pick = (values: readonly [string, string, string, string?]) => c(values[0], values[1], values[2], values[3]);
+  const { hash } = useLocation();
+  // Links such as /travel-packages#payment-terms arrive from other pages, so scroll to the named block on arrival.
+  useEffect(() => {
+    if (!hash) return;
+    const frame = window.requestAnimationFrame(() =>
+      document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" }),
+    );
+    return () => window.cancelAnimationFrame(frame);
+  }, [hash]);
 
   return (
     <>
@@ -305,7 +315,7 @@ const Packages = () => {
                       "Traslados incluidos. Dos noches de hotel incluidas. Traducción en clínica incluida. Apoyo de coordinación 24/7 incluido. Todo forma parte de los viajes elegibles.",
                     )}
                   </p>
-                  <p className="mt-2 max-w-3xl text-sm leading-6 text-foreground/75">
+                  <p id="payment-terms" className="mt-2 max-w-3xl scroll-mt-28 text-sm leading-6 text-foreground/75">
                     <span className="font-medium text-foreground">{policy.depositTitle}. </span>
                     {policy.depositSummary}
                   </p>
