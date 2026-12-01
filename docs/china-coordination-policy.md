@@ -1,11 +1,12 @@
 # China-only coordination and deposit copy
 
-Updated: 2026-09-08
+Updated: 2026-12-01
 
 ## Confirmed by the business owner
 
 - Sino Aesthetics coordinates cosmetic-care visits and related travel in China only.
-- The coordination deposit is USD 200.
+- Patients pay Sino Aesthetics no service fee. Partner hospitals pay a referral fee after a completed surgery.
+- A USD 100 deposit applies only when the patient uses airport pickup. There is no general coordination deposit.
 - It is collected before the patient departs for China.
 - After cancellation, the deposit can be held for one year.
 - The deposit is returned on the day of surgery.
@@ -25,7 +26,7 @@ Public copy states the confirmed before-departure collection and one-year hold a
 ## Implementation
 
 - `src/data/coordination-policy.ts` is the shared six-language source.
-- `/travel-packages#payment-terms` separates “Free initial conversation” from “$200 coordination deposit” in adjacent cards. The first states “Start with questions at no cost and no obligation.” The second states “Collected before departure for China. Returned on surgery day. If you cancel, it can be held for one year. Other circumstances are confirmed in writing.”
+- `/travel-packages#payment-terms` separates “Free initial conversation” from “$100 airport pickup deposit” in adjacent cards. The first states “Start with questions at no cost and no obligation.” The second states “Only if you use our airport pickup. Paid before you travel and returned to you on surgery day. If you cancel, it can be held for one year. Other circumstances are confirmed in writing.”
 - The actual free coordination scope remains visible alongside these terms. This wording does not turn airport transfers or agreed interpretation into paid coordination services.
 - Medical payments and separate travel costs appear after the two cards.
 - The lower free-support section repeats both the free initial conversation and the deposit summary, then links to the full explanation.
