@@ -115,7 +115,7 @@ export function casePageMeta(row: PublishedCase, expert?: CaseExpert | null, lan
   const description =
     lang === "zh"
       ? `${title}。查看已发布的视频及项目、地点${name ? "和专家" : ""}资料。具体评估及医疗服务由接诊机构负责，结果因人而异。`
-      : `${title}. View the published video and listed procedure, location${name ? " and expert" : ""} information. Individual assessment and clinical care remain with the treating facility.`;
+      : `${title}. View the published video and listed procedure${name ? ", location and expert" : " and location"} information. Individual assessment and clinical care remain with the treating facility.`;
   const path = casePath(row, expert);
   const canonical = `${SITE_URL}${path}`;
   const indexable = row.status === "published" && Boolean(row.cover_path);
