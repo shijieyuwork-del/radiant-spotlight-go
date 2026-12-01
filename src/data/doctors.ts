@@ -4,47 +4,65 @@ import somchaiViriyaPortrait from "@/assets/doctor-somchai-viriya.webp";
 import tanakaYukiPortrait from "@/assets/doctor-tanaka-yuki.webp";
 import limWeijiePortrait from "@/assets/doctor-lim-weijie.webp";
 import liWenzhiPortrait from "@/assets/doctor-li-wenzhi.webp";
-import { CITIES } from "@/data/cities";
 
 export type Doctor = {
   id: string;
-  zh: string; en: string;
-  titleZh: string; titleEn: string;
-  clinicZh: string; clinicEn: string;
-  cityZh: string; cityEn: string;
+  zh: string;
+  en: string;
+  titleZh: string;
+  titleEn: string;
+  clinicZh: string;
+  clinicEn: string;
+  cityZh: string;
+  cityEn: string;
   img: string;
   license: string;
-  qualZh: string; qualEn: string;
+  qualZh: string;
+  qualEn: string;
   years: number;
   surgeries: string;
   rating: number;
   reviews: number;
-  specZh: string[]; specEn: string[];
+  specZh: string[];
+  specEn: string[];
   /** Bilingual rich biography */
-  bioZh: string; bioEn: string;
+  bioZh: string;
+  bioEn: string;
   /** Education / fellowship lines */
-  eduZh: string[]; eduEn: string[];
+  eduZh: string[];
+  eduEn: string[];
   /** Awards / recognitions */
-  awardsZh: string[]; awardsEn: string[];
+  awardsZh: string[];
+  awardsEn: string[];
   /** Languages spoken */
   languages: string[];
   /** Reference prices (CNY) keyed by treatment EN name from TIKTOK_CASES */
   priceList: { en: string; zh: string; from: number }[];
   /** TIKTOK_CASES.id this surgeon performed */
   caseIds: string[];
+  /** Set only after the record was checked against real documents. Records without it are never published. */
+  verified?: boolean;
 };
 
 const ALL_DOCTORS: Doctor[] = [
   {
     id: "kim-minsoo",
-    zh: "金珉秀 院长", en: "Kim Min-soo · Director",
-    titleZh: "整形外科 院长", titleEn: "Director, Plastic Surgery",
-    clinicZh: "ID 整形医院", clinicEn: "ID Hospital",
-    cityZh: "首尔", cityEn: "Seoul",
-    img: kimMinsooPortrait, license: "KR-PS-04129",
+    zh: "金珉秀 院长",
+    en: "Kim Min-soo · Director",
+    titleZh: "整形外科 院长",
+    titleEn: "Director, Plastic Surgery",
+    clinicZh: "ID 整形医院",
+    clinicEn: "ID Hospital",
+    cityZh: "首尔",
+    cityEn: "Seoul",
+    img: kimMinsooPortrait,
+    license: "KR-PS-04129",
     qualZh: "韩国整形外科专家会 (KAPS) 正式会员 · 大韩美容整形外科学会 (KSPRS) 会员",
     qualEn: "Member, Korean Association of Plastic Surgeons (KAPS) · KSPRS",
-    years: 18, surgeries: "6,800+", rating: 4.95, reviews: 1624,
+    years: 18,
+    surgeries: "6,800+",
+    rating: 4.95,
+    reviews: 1624,
     specZh: ["双眼皮 / 眼袋", "鼻综合", "面部轮廓"],
     specEn: ["Blepharoplasty", "Rhinoplasty", "Facial Contouring"],
     bioZh:
@@ -52,7 +70,10 @@ const ALL_DOCTORS: Doctor[] = [
     bioEn:
       "Kim has practiced in Gangnam, Seoul for 18 years, specializing in Asian blepharoplasty, rhinoplasty and facial contouring. He has operated on performers and international patients, favoring natural, ageless and reversible outcomes.",
     eduZh: ["首尔大学医学院 医学博士", "美国 UT Southwestern 面部整形访问学者 (2012)"],
-    eduEn: ["MD, Seoul National University College of Medicine", "Visiting Scholar, UT Southwestern Facial Plastic Surgery (2012)"],
+    eduEn: [
+      "MD, Seoul National University College of Medicine",
+      "Visiting Scholar, UT Southwestern Facial Plastic Surgery (2012)",
+    ],
     awardsZh: ["2019 韩国消费者大奖 眼整形部门", "ID Hospital 首席眼鼻专家"],
     awardsEn: ["2019 Korea Consumer Award · Eye Surgery Category", "Chief Eye & Nose Specialist, ID Hospital"],
     languages: ["한국어 / Korean", "English", "中文 / Chinese"],
@@ -64,14 +85,22 @@ const ALL_DOCTORS: Doctor[] = [
   },
   {
     id: "park-sooyoung",
-    zh: "朴秀荣 院长", en: "Park Soo-young · Director",
-    titleZh: "面部年轻化中心 院长", titleEn: "Director, Facial Rejuvenation Center",
-    clinicZh: "BK 整形医院", clinicEn: "BK Plastic Surgery",
-    cityZh: "首尔", cityEn: "Seoul",
-    img: parkSooyoungPortrait, license: "KR-PS-03871",
+    zh: "朴秀荣 院长",
+    en: "Park Soo-young · Director",
+    titleZh: "面部年轻化中心 院长",
+    titleEn: "Director, Facial Rejuvenation Center",
+    clinicZh: "BK 整形医院",
+    clinicEn: "BK Plastic Surgery",
+    cityZh: "首尔",
+    cityEn: "Seoul",
+    img: parkSooyoungPortrait,
+    license: "KR-PS-03871",
     qualZh: "大韩整形外科学会 (KSPRS) 会员 · 面部拉皮专科认证",
     qualEn: "Member, KSPRS · Certified Facial Rejuvenation Specialist",
-    years: 22, surgeries: "5,400+", rating: 4.93, reviews: 1387,
+    years: 22,
+    surgeries: "5,400+",
+    rating: 4.93,
+    reviews: 1387,
     specZh: ["面部拉皮 (SMAS)", "颈部提升", "面部脂肪填充"],
     specEn: ["Facelift (SMAS)", "Neck Lift", "Facial Fat Grafting"],
     bioZh:
@@ -92,14 +121,22 @@ const ALL_DOCTORS: Doctor[] = [
   },
   {
     id: "somchai-viriya",
-    zh: "宋猜 维里亚 主任专家", en: "Somchai Viriya · Chief Expert",
-    titleZh: "形体整形中心 主任", titleEn: "Director, Body Contouring Center",
-    clinicZh: "康民国际医院", clinicEn: "Bumrungrad International Hospital",
-    cityZh: "曼谷", cityEn: "Bangkok",
-    img: somchaiViriyaPortrait, license: "TH-PS-11208",
+    zh: "宋猜 维里亚 主任专家",
+    en: "Somchai Viriya · Chief Expert",
+    titleZh: "形体整形中心 主任",
+    titleEn: "Director, Body Contouring Center",
+    clinicZh: "康民国际医院",
+    clinicEn: "Bumrungrad International Hospital",
+    cityZh: "曼谷",
+    cityEn: "Bangkok",
+    img: somchaiViriyaPortrait,
+    license: "TH-PS-11208",
     qualZh: "泰国医学委员会整形外科专科认证 · 美国 ASAPS 国际会员",
     qualEn: "Board Certified Plastic Surgeon, Medical Council of Thailand · ASAPS International Member",
-    years: 19, surgeries: "7,200+", rating: 4.94, reviews: 1511,
+    years: 19,
+    surgeries: "7,200+",
+    rating: 4.94,
+    reviews: 1511,
     specZh: ["隆胸 (Motiva)", "吸脂塑形", "巴西提臀 (BBL)", "腹壁整形"],
     specEn: ["Breast Augmentation (Motiva)", "Liposuction", "BBL", "Tummy Tuck"],
     bioZh:
@@ -107,7 +144,10 @@ const ALL_DOCTORS: Doctor[] = [
     bioEn:
       "Somchai has practiced at Bumrungrad International Hospital for 19 years. He was among Thailand's first Motiva Global Certified surgeons and specializes in combined breast, liposuction and BBL body makeovers for international patients.",
     eduZh: ["玛希隆大学医学院 医学博士", "美国 Miami Aesthetic 体形雕塑研修 (2015)"],
-    eduEn: ["MD, Mahidol University Faculty of Medicine", "Body Sculpting Fellowship, Miami Aesthetic Surgery Institute (2015)"],
+    eduEn: [
+      "MD, Mahidol University Faculty of Medicine",
+      "Body Sculpting Fellowship, Miami Aesthetic Surgery Institute (2015)",
+    ],
     awardsZh: ["Motiva 全球认证专家", "泰国美容整形外科学会 理事"],
     awardsEn: ["Motiva Global Certified Surgeon", "Director, Thai Society of Aesthetic Plastic Surgery"],
     languages: ["ไทย / Thai", "English", "中文 / Chinese (basic)"],
@@ -121,14 +161,22 @@ const ALL_DOCTORS: Doctor[] = [
   },
   {
     id: "tanaka-yuki",
-    zh: "田中 由纪 院长", en: "Tanaka Yuki · Director",
-    titleZh: "美容外科 院长", titleEn: "Director, Aesthetic Surgery",
-    clinicZh: "高须诊所", clinicEn: "Takasu Clinic",
-    cityZh: "东京", cityEn: "Tokyo",
-    img: tanakaYukiPortrait, license: "JP-PS-08463",
+    zh: "田中 由纪 院长",
+    en: "Tanaka Yuki · Director",
+    titleZh: "美容外科 院长",
+    titleEn: "Director, Aesthetic Surgery",
+    clinicZh: "高须诊所",
+    clinicEn: "Takasu Clinic",
+    cityZh: "东京",
+    cityEn: "Tokyo",
+    img: tanakaYukiPortrait,
+    license: "JP-PS-08463",
     qualZh: "日本美容外科学会 (JSAPS) 专门医 · 日本整形外科学会 会员",
     qualEn: "JSAPS Certified Specialist · Member, Japanese Society of Plastic Surgery",
-    years: 16, surgeries: "4,100+", rating: 4.91, reviews: 987,
+    years: 16,
+    surgeries: "4,100+",
+    rating: 4.91,
+    reviews: 987,
     specZh: ["双眼皮 / 眼袋", "面部脂肪填充", "鼻综合"],
     specEn: ["Blepharoplasty", "Facial Fat Grafting", "Rhinoplasty"],
     bioZh:
@@ -149,14 +197,22 @@ const ALL_DOCTORS: Doctor[] = [
   },
   {
     id: "lim-weijie",
-    zh: "林伟杰 顾问专家", en: "Lim Wei Jie · Consultant Expert",
-    titleZh: "整形外科 顾问专家", titleEn: "Consultant Plastic Surgeon",
-    clinicZh: "伊丽莎白乌节医院", clinicEn: "Mount Elizabeth Orchard Hospital",
-    cityZh: "新加坡", cityEn: "Singapore",
-    img: limWeijiePortrait, license: "SG-PS-05721",
+    zh: "林伟杰 顾问专家",
+    en: "Lim Wei Jie · Consultant Expert",
+    titleZh: "整形外科 顾问专家",
+    titleEn: "Consultant Plastic Surgeon",
+    clinicZh: "伊丽莎白乌节医院",
+    clinicEn: "Mount Elizabeth Orchard Hospital",
+    cityZh: "新加坡",
+    cityEn: "Singapore",
+    img: limWeijiePortrait,
+    license: "SG-PS-05721",
     qualZh: "新加坡医学专科学院 (FAMS) 整形外科院士 · 英国皇家外科医学院 会员",
     qualEn: "Fellow, Academy of Medicine Singapore (Plastic Surgery) · MRCS (UK)",
-    years: 20, surgeries: "5,800+", rating: 4.96, reviews: 1124,
+    years: 20,
+    surgeries: "5,800+",
+    rating: 4.96,
+    reviews: 1124,
     specZh: ["面部拉皮", "隆胸", "腹壁整形", "吸脂塑形"],
     specEn: ["Facelift", "Breast Augmentation", "Tummy Tuck", "Liposuction"],
     bioZh:
@@ -178,14 +234,22 @@ const ALL_DOCTORS: Doctor[] = [
   },
   {
     id: "li-wenzhi",
-    zh: "李文志 主任专家", en: "Li Wenzhi · Chief Expert",
-    titleZh: "整形外科 副主任", titleEn: "Deputy Director, Plastic Surgery",
-    clinicZh: "上海华美医疗美容医院", clinicEn: "Shanghai Huamei Plastic Surgery Hospital",
-    cityZh: "上海", cityEn: "Shanghai",
-    img: liWenzhiPortrait, license: "CN-PS-20180123456",
+    zh: "李文志 主任专家",
+    en: "Li Wenzhi · Chief Expert",
+    titleZh: "整形外科 副主任",
+    titleEn: "Deputy Director, Plastic Surgery",
+    clinicZh: "上海华美医疗美容医院",
+    clinicEn: "Shanghai Huamei Plastic Surgery Hospital",
+    cityZh: "上海",
+    cityEn: "Shanghai",
+    img: liWenzhiPortrait,
+    license: "CN-PS-20180123456",
     qualZh: "中国卫健委主诊专家 · 中华医学会整形外科学分会会员",
     qualEn: "Shanghai NHC Attending Surgeon · Member, Chinese Society of Plastic Surgery",
-    years: 22, surgeries: "8,200+", rating: 4.96, reviews: 1842,
+    years: 22,
+    surgeries: "8,200+",
+    rating: 4.96,
+    reviews: 1842,
     specZh: ["双眼皮 / 眼袋", "鼻综合", "颈部提升"],
     specEn: ["Blepharoplasty", "Rhinoplasty", "Neck Lift"],
     bioZh:
@@ -193,7 +257,10 @@ const ALL_DOCTORS: Doctor[] = [
     bioEn:
       "Li specializes in periorbital and nasal surgery with 22 years of experience and 8,200+ procedures. He is sought after by international and returning clients for naturalistic results that respect deep-tissue anatomy.",
     eduZh: ["上海交通大学医学院 临床医学硕士", "美国 Mayo Clinic 颅颌面整形访问学者 (2016)"],
-    eduEn: ["MD, Shanghai Jiao Tong University School of Medicine", "Visiting Scholar, Mayo Clinic Craniomaxillofacial Surgery (2016)"],
+    eduEn: [
+      "MD, Shanghai Jiao Tong University School of Medicine",
+      "Visiting Scholar, Mayo Clinic Craniomaxillofacial Surgery (2016)",
+    ],
     awardsZh: ["新氧 2023 年度鼻综合金奖", "上海市整形外科优秀中青年专家"],
     awardsEn: ["SoYoung 2023 Rhinoplasty Gold Award", "Shanghai Outstanding Young Plastic Surgeon"],
     languages: ["中文 / Chinese", "English"],
@@ -206,8 +273,8 @@ const ALL_DOCTORS: Doctor[] = [
   },
 ];
 
-// Keep archived records above, but expose only the current China service area.
-const CHINA_CITY_NAMES = new Set(CITIES.map((city) => city.en));
-export const DOCTORS = ALL_DOCTORS.filter((doctor) => CHINA_CITY_NAMES.has(doctor.cityEn));
+// The records above are archived samples. Their ratings, review counts and licence numbers were never verified,
+// so none is published. Real expert profiles come from the database and live at /doctors/profile/:id.
+export const DOCTORS = ALL_DOCTORS.filter((doctor) => doctor.verified === true);
 
 export const findDoctor = (id: string) => DOCTORS.find((d) => d.id === id);
