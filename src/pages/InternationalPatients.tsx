@@ -110,7 +110,7 @@ export default function InternationalPatients() {
               {copy("Your journey to China", "Hành trình đến Trung Quốc")}
             </div>
             <h1 className="max-w-4xl text-balance font-display text-4xl font-medium leading-tight tracking-tight md:text-6xl">
-              {meta.title}
+              {meta.title.split(" | ")[0]}
             </h1>
             <p className="mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">
               {guide?.intro ??
