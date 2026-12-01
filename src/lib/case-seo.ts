@@ -1,7 +1,7 @@
 import { pinyin } from "pinyin-pro";
 import { CITIES } from "@/data/cities";
 import { PROCEDURE_CATALOG } from "@/data/procedureCatalog";
-import { SITE_URL } from "@/lib/seo-config";
+import { MERGED_EXPERT_PROFILES, SITE_URL } from "@/lib/seo-config";
 import { localizedField } from "@/lib/i18n-content";
 import type { DirectoryClinic } from "@/data/clinicDirectory";
 import type { AsiaLang } from "@/lib/asia-i18n";
@@ -180,6 +180,8 @@ export function expertPageMeta(
       ? `${name} at ${hospital}, ${city}. Watch published ${focus.toLowerCase()} case videos, review listed specialties and credentials, and ask about a consultation.`
       : `${name} at ${hospital}, ${city}. Explore listed specialties and published case videos.`,
     path: expertPath(expert.id),
+    // The extra record of a merged profile is not a search result of its own.
+    ...(MERGED_EXPERT_PROFILES[expert.id] ? { robots: "noindex, follow", includeInSitemap: false } : {}),
     image: expert.photo || undefined,
     structuredData: {
       "@context": "https://schema.org",
