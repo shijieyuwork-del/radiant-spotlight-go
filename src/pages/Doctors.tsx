@@ -2,7 +2,7 @@ import { whatsappUrl } from "@/lib/consultation-handoff";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getBrowserClient } from "@/lib/browser-client";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Search, Filter, Stethoscope, ArrowRight, MapPin, MessageCircle, Navigation } from "lucide-react";
 import AsiaNavbar from "@/components/AsiaNavbar";
 import Footer from "@/components/Footer";
@@ -26,18 +26,41 @@ const PAGE_SIZE = 9;
 // not part of the public doctor directory payload or card presentation.
 type DirectoryDoctor = PublishedDoctor;
 
-const FEATURED_DOCTOR_ORDER = [
-  ["li lin", "李林"],
-  ["xun wang", "wang xun", "王洵"],
-  ["wen yongjing", "文永靖"],
-  ["zhang jing"],
-  ["hou wei", "侯玮"],
+// Featured profiles are pinned by record id, so another expert who shares a name is never promoted by mistake.
+const FEATURED_DOCTOR_IDS = [
+  "19cfa4fc-8608-4d98-b20e-beaebff32bc4", // Li Lin, Shanghai Celebright
+  "65658e20-07d8-40d3-b366-edc0cf016542", // Wang Xun
+  "d5fa9816-3cdd-4fff-b107-73cd01a5085b", // Wen Yongjing
+  "00bc3c98-da2a-420e-92a7-f432630fcfba", // Zhang Jing
+  "3657f844-142b-4d5f-8401-ceffa98bac56", // Hou Wei
 ];
 
 const featuredDoctorRank = (doctor: DirectoryDoctor) => {
-  const name = doctor.name.trim().toLowerCase();
-  const rank = FEATURED_DOCTOR_ORDER.findIndex((aliases) => aliases.some((alias) => name.includes(alias)));
-  return rank === -1 ? FEATURED_DOCTOR_ORDER.length : rank;
+  const rank = FEATURED_DOCTOR_IDS.indexOf(doctor.id);
+  return rank === -1 ? FEATURED_DOCTOR_IDS.length : rank;
+};
+
+const AREA_ORDER: DoctorSpecialtyArea[] = [
+  "eyes",
+  "nose",
+  "face",
+  "breast",
+  "body",
+  "skin",
+  "hair",
+  "dental",
+  "ears",
+  "intimate",
+];
+
+/** Treatment areas are read from the Chinese and English specialty lists, so every site language groups experts the same way. */
+const doctorAreasOf = (doctor: DirectoryDoctor): DoctorSpecialtyArea[] => {
+  const bundle = (doctor.i18n ?? {}) as Record<string, Record<string, unknown> | undefined>;
+  const translated = ["en", "zh"].flatMap((code) => {
+    const value = bundle[code]?.specialties;
+    return typeof value === "string" ? value.split(/[,，、]/) : [];
+  });
+  return getDoctorSpecialtyAreas([...doctor.specialties, ...translated]);
 };
 
 const Experts = () => {
@@ -50,7 +73,7 @@ const Experts = () => {
       ? { key: known.en, label: lang === "zh" ? known.zh : known.en }
       : { key: value.trim(), label: value.trim() };
   };
-  const compactSpecialtyLabels = (specialties: string[]) => {
+  const compactSpecialtyLabels = (areas: DoctorSpecialtyArea[]) => {
     const labelsByArea: Record<DoctorSpecialtyArea, string> = {
       nose: c("Rhinoplasty", "鼻整形", "Ринопластика", "Rinoplastia"),
       eyes: c("Eyelid surgery", "双眼皮", "Пластика век", "Cirugía de párpados"),
@@ -63,13 +86,51 @@ const Experts = () => {
       intimate: c("Intimate care", "私密整形", "Интимная пластика", "Cirugía íntima"),
       ears: c("Ear surgery", "耳部整形", "Пластика ушей", "Cirugía de orejas"),
     };
-    const labels = getDoctorSpecialtyAreas(specialties).map((area) => labelsByArea[area]);
+    const labels = areas.map((area) => labelsByArea[area]);
     return labels.length > 0 ? labels : [c("Aesthetic care", "医美治疗", "Эстетическая медицина", "Medicina estética")];
   };
-  const { q, city, sort, page, setFilter, setPage, reset } = useDirectoryState("doctors");
+  const { q, city, sort, page, setFilter, setPage } = useDirectoryState("doctors");
   const setQ = (value: string) => setFilter("q", value);
   const setCity = (value: string) => setFilter("city", value);
+  // The treatment area lives in the address too, so a filtered list can be shared or reopened.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const areaParam = searchParams.get("area") ?? "";
+  const area = (AREA_ORDER as string[]).includes(areaParam) ? (areaParam as DoctorSpecialtyArea) : "all";
+  const setArea = (value: string) =>
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (value === "all") next.delete("area");
+      else next.set("area", value);
+      next.delete("page");
+      return next;
+    });
+  const clearFilters = () =>
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      ["q", "city", "sort", "page", "area"].forEach((key) => next.delete(key));
+      return next;
+    });
+  const areaFilterLabels: Record<DoctorSpecialtyArea, string> = {
+    eyes: c("Eyes", "眼部", "Глаза", "Ojos"),
+    nose: c("Nose", "鼻部", "Нос", "Nariz"),
+    face: c("Face", "面部", "Лицо", "Rostro"),
+    breast: c("Breast", "胸部", "Грудь", "Pecho"),
+    body: c("Body", "身体", "Тело", "Cuerpo"),
+    skin: c("Skin", "皮肤", "Кожа", "Piel"),
+    hair: c("Hair", "植发", "Волосы", "Cabello"),
+    dental: c("Dental", "牙科", "Стоматология", "Dental"),
+    ears: c("Ears", "耳部", "Уши", "Orejas"),
+    intimate: c("Intimate", "私密", "Интимная зона", "Íntima"),
+  };
   const { doctors: directoryDoctors, status: directoryStatus, refresh: loadManagedDoctors } = usePublishedDoctors(lang);
+  const doctorAreas = useMemo(
+    () => new Map(directoryDoctors.map((doctor) => [doctor.id, doctorAreasOf(doctor)])),
+    [directoryDoctors],
+  );
+  const areaOptions = useMemo(
+    () => AREA_ORDER.filter((key) => directoryDoctors.some((doctor) => doctorAreas.get(doctor.id)?.includes(key))),
+    [directoryDoctors, doctorAreas],
+  );
   // Published case videos per expert: real counts, used for ordering and the card line.
   const { data: caseCounts } = useQuery({
     queryKey: ["doctor-case-counts"],
@@ -136,11 +197,12 @@ const Experts = () => {
     const query = q.trim().toLowerCase();
     return directoryDoctors.filter((d) => {
       if (city !== "all" && !matchesCity(d.city, city)) return false;
+      if (area !== "all" && !doctorAreas.get(d.id)?.includes(area)) return false;
       if (!query) return true;
       const hay = `${d.name} ${d.title} ${d.city} ${d.specialties.join(" ")} ${d.bio ?? ""}`.toLowerCase();
       return hay.includes(query);
     });
-  }, [directoryDoctors, city, q]);
+  }, [directoryDoctors, city, q, area, doctorAreas]);
 
   // —— 排序：推荐 / 热度 / 最新入驻 / 距离 ——
   const { coords, status: locStatus, request: requestLocation } = useUserLocation();
@@ -246,6 +308,36 @@ const Experts = () => {
               />
             </div>
           </div>
+
+          {/* Treatment-area filter */}
+          {areaOptions.length > 1 && (
+            <div className="mb-5">
+              <p className="text-label uppercase tracking-wider text-muted-foreground font-semibold text-center mb-2">
+                {c("Treatment area", "擅长部位", "Зона", "Zona de tratamiento")}
+              </p>
+              <div className="flex items-center gap-2 flex-wrap justify-center">
+                <Button
+                  variant={area === "all" ? "default" : "outline"}
+                  size="sm"
+                  className="rounded-full"
+                  onClick={() => setArea("all")}
+                >
+                  {t("cases.tabAll")}
+                </Button>
+                {areaOptions.map((key) => (
+                  <Button
+                    key={key}
+                    variant={area === key ? "default" : "outline"}
+                    size="sm"
+                    className="rounded-full"
+                    onClick={() => setArea(key)}
+                  >
+                    {areaFilterLabels[key]}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* City filter */}
           {cities.length > 0 && (
@@ -426,7 +518,7 @@ const Experts = () => {
                     "Prueba otro nombre, especialidad o ciudad.",
                   )}
                 </p>
-                <Button variant="outline" className="mt-4" onClick={reset}>
+                <Button variant="outline" className="mt-4" onClick={clearFilters}>
                   {c("Clear filters", "清除筛选", "Сбросить фильтры", "Borrar filtros")}
                 </Button>
               </div>
@@ -490,7 +582,7 @@ const Experts = () => {
                         </p>
                       )}
                       <div className="mt-4 flex flex-wrap gap-1.5">
-                        {compactSpecialtyLabels(d.specialties).map((label) => (
+                        {compactSpecialtyLabels(doctorAreas.get(d.id) ?? []).map((label) => (
                           <span key={label} className="rounded-full bg-accent px-2.5 py-1 text-label">
                             <Highlight text={label} query={q} />
                           </span>
