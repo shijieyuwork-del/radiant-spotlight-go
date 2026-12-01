@@ -3,7 +3,7 @@ import { PROCEDURE_CATALOG } from "@/data/procedureCatalog";
 import { CITY_PRICE_PROCEDURES } from "@/data/cityPriceRefs";
 import { caseFacts, type CaseExpert, type PublishedCase } from "@/lib/case-seo";
 import { localizedField } from "@/lib/i18n-content";
-import { SITE_URL } from "@/lib/seo-config";
+import { SITE_URL, withoutMergedExperts } from "@/lib/seo-config";
 import { treatmentFaqs } from "@/lib/treatment-faqs";
 
 export type TreatmentCity = {
@@ -51,21 +51,21 @@ export function procedureExperts(data: TreatmentRecords, slug: string, citySlug?
     (v) => v.status === "published" && matchesProcedure(caseFacts(v).procedure, slug),
   );
   const caseIds = new Set(publishedCases.map((v) => v.doctor_id));
-  return data.doctors
-    .filter(
-      (doc) =>
-        doc.status === "published" &&
-        (!citySlug || matchesCity(localizedField(doc.i18n, "city", "en", doc.city), citySlug)) &&
-        (caseIds.has(doc.id) ||
-          [...(doc.specialties ?? []), ...localizedField(doc.i18n, "specialties", "en", "").split(/[,，、;；]/)].some(
-            (s) => matchesProcedure(s, slug),
-          )),
-    )
-    .sort(
-      (a, b) =>
-        publishedCases.filter((v) => v.doctor_id === b.id).length -
-          publishedCases.filter((v) => v.doctor_id === a.id).length || a.id.localeCompare(b.id),
-    );
+  const matched = data.doctors.filter(
+    (doc) =>
+      doc.status === "published" &&
+      (!citySlug || matchesCity(localizedField(doc.i18n, "city", "en", doc.city), citySlug)) &&
+      (caseIds.has(doc.id) ||
+        [...(doc.specialties ?? []), ...localizedField(doc.i18n, "specialties", "en", "").split(/[,，、;；]/)].some(
+          (s) => matchesProcedure(s, slug),
+        )),
+  );
+  // A person listed by two hospitals has two records; the list shows that person once.
+  return withoutMergedExperts(matched).sort(
+    (a, b) =>
+      publishedCases.filter((v) => v.doctor_id === b.id).length -
+        publishedCases.filter((v) => v.doctor_id === a.id).length || a.id.localeCompare(b.id),
+  );
 }
 export function newestRowTimestamp(rows: { created_at?: string; updated_at?: string }[]) {
   const times = rows
