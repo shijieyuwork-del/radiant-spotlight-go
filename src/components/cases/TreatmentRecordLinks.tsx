@@ -16,26 +16,33 @@ import {
   type TreatmentRecords,
 } from "@/lib/treatment-city-seo";
 
+/** Which half of the records to render, so a page can place the videos and the experts in different spots. */
+export type RecordsPart = "all" | "videos" | "experts";
+
 export function ProcedureRecords({
   data,
   slug,
   citySlug,
   limit = 6,
-  casesFirst = false,
+  part = "all",
 }: {
   data: TreatmentRecords;
   slug: string;
   citySlug?: string;
   limit?: number;
-  /** Show the case videos above the experts, for pages that lead with real results. */
-  casesFirst?: boolean;
+  part?: RecordsPart;
 }) {
   const { lang } = useAsia();
   const zh = lang === "zh";
+  // The videos-only block sits near the top of a page, so it shows one short batch until asked for more.
+  const compact = part === "videos";
+  const server = typeof window === "undefined";
   const doctors = procedureExperts(data, slug, citySlug).slice(0, citySlug ? undefined : 6);
   const [shown, setShown] = useState(limit);
   const allVideos = procedureCases(data, slug, citySlug);
-  const videos = allVideos.slice(0, shown);
+  // Static HTML of the compact block lists every case, so each case page stays linked from the procedure page.
+  const videos = compact && server ? allVideos : allVideos.slice(0, shown);
+  const remaining = allVideos.length - shown;
   const doctorsSection = doctors.length > 0 && (
     <section className="mt-10 border-t border-border pt-8">
       <h2 className="font-display text-2xl">{zh ? "相关合作专家" : "Related partner experts"}</h2>
@@ -84,22 +91,48 @@ export function ProcedureRecords({
     </section>
   );
   const videosSection = videos.length > 0 && (
-    <section className="mt-10 border-t border-border pt-8">
-      <h2 className="font-display text-2xl">{zh ? "真实案例视频" : "Real case videos"}</h2>
-      <ul className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        {videos.map((v) => {
+    <section className={compact ? "mt-8" : "mt-10 border-t border-border pt-8"}>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+        <h2
+          className={compact ? "font-display text-2xl font-medium tracking-tight md:text-3xl" : "font-display text-2xl"}
+        >
+          {zh ? "真实案例视频" : "Real case videos"}
+        </h2>
+        {compact && (
+          <p className="text-sm text-muted-foreground">
+            {zh
+              ? `本项目已发布 ${allVideos.length} 个案例视频`
+              : `${allVideos.length} published case video${allVideos.length === 1 ? "" : "s"} for this procedure`}
+          </p>
+        )}
+      </div>
+      <ul
+        className={
+          compact ? "mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4" : "mt-5 grid grid-cols-2 gap-4 lg:grid-cols-3"
+        }
+      >
+        {videos.map((v, index) => {
           const doc = data.doctors.find((d) => d.id === v.doctor_id);
           const facts = caseFacts(v, lang);
           return (
             <li key={v.id} className="overflow-hidden rounded-lg border border-border bg-card">
-              <LazyVideo
-                controls
-                src={caseMediaUrl(v.id, "video")}
-                poster={caseCoverUrl(v)}
-                alt={`${facts.procedure} · ${facts.city}`}
-                className="aspect-[9/16] max-h-[28rem] w-full bg-muted"
-              />
-              <Link to={casePath(v, doc)} className="block p-4 text-sm font-medium underline underline-offset-4">
+              {(!server || index < limit) && (
+                <LazyVideo
+                  controls
+                  src={caseMediaUrl(v.id, "video")}
+                  poster={caseCoverUrl(v)}
+                  alt={`${facts.procedure} · ${facts.city}`}
+                  className="aspect-[9/16] max-h-[28rem] w-full bg-muted"
+                />
+              )}
+              <Link
+                to={casePath(v, doc)}
+                className={
+                  compact
+                    ? "block p-3 text-xs font-medium underline underline-offset-4 sm:text-sm"
+                    : "block p-4 text-sm font-medium underline underline-offset-4"
+                }
+              >
                 {facts.procedure} · {facts.city}
                 {doc ? ` · ${expertName(doc, lang)}` : ""}
               </Link>
@@ -107,23 +140,26 @@ export function ProcedureRecords({
           );
         })}
       </ul>
-      {citySlug && allVideos.length > shown && (
+      {(citySlug || compact) && remaining > 0 && (
         <button
           type="button"
-          onClick={() => setShown((n) => n + 12)}
+          onClick={() => setShown((n) => n + (compact ? 8 : 12))}
           className="mt-6 rounded-full border border-border px-5 py-2 text-sm font-medium hover:border-primary"
         >
-          {zh ? "加载更多" : "Load more"}
+          {compact
+            ? zh
+              ? `查看更多案例（还有 ${remaining} 个）`
+              : `Show more cases (${remaining} left)`
+            : zh
+              ? "加载更多"
+              : "Load more"}
         </button>
       )}
     </section>
   );
-  return casesFirst ? (
-    <>
-      {videosSection}
-      {doctorsSection}
-    </>
-  ) : (
+  if (part === "videos") return <>{videosSection}</>;
+  if (part === "experts") return <>{doctorsSection}</>;
+  return (
     <>
       {doctorsSection}
       {videosSection}
@@ -133,12 +169,12 @@ export function ProcedureRecords({
 export default function TreatmentRecordLinks({
   procedureSlug,
   citySlug,
-  casesFirst = false,
+  part = "all",
 }: {
   procedureSlug?: string;
   citySlug?: string;
-  /** Lead with case videos and experts; the city links follow. */
-  casesFirst?: boolean;
+  /** "videos" renders the case videos only; "experts" renders the experts followed by the city links. */
+  part?: RecordsPart;
 }) {
   const { data } = useTreatmentRecords();
   const { lang } = useAsia();
@@ -146,6 +182,8 @@ export default function TreatmentRecordLinks({
     (p) => (!procedureSlug || p.procedureSlug === procedureSlug) && (!citySlug || p.citySlug === citySlug),
   );
   if (!data) return null;
+  if (part === "videos")
+    return procedureSlug ? <ProcedureRecords data={data} slug={procedureSlug} part="videos" limit={4} /> : null;
   const citiesSection = pages.length > 0 && (
     <section className="mt-10 border-t border-border pt-8">
       <h2 className="font-display text-2xl">
@@ -170,12 +208,14 @@ export default function TreatmentRecordLinks({
       </ul>
     </section>
   );
-  return casesFirst ? (
-    <>
-      {procedureSlug && <ProcedureRecords data={data} slug={procedureSlug} casesFirst />}
-      {citiesSection}
-    </>
-  ) : (
+  if (part === "experts")
+    return (
+      <>
+        {procedureSlug && <ProcedureRecords data={data} slug={procedureSlug} part="experts" />}
+        {citiesSection}
+      </>
+    );
+  return (
     <>
       {citiesSection}
       {procedureSlug && <ProcedureRecords data={data} slug={procedureSlug} />}
