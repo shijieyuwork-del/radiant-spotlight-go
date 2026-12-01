@@ -9,7 +9,7 @@ import {
   type ElementType,
   type ReactNode,
 } from "react";
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -30,6 +30,7 @@ import { getHomeVariant } from "@/lib/home-ab";
 import AnalyticsRouteTracker from "@/components/AnalyticsRouteTracker";
 import ConsentBanner from "@/components/ConsentBanner";
 import { PublicCaseProvider, readPublicCaseData } from "@/lib/public-case-data";
+import { MERGED_EXPERT_PROFILES } from "@/lib/seo-config";
 
 const queryClient = new QueryClient();
 
@@ -104,6 +105,13 @@ const HomeV2 = lazyRoute(() => import("./pages/HomeV2.tsx"));
 const HomeA = lazyRoute(() => import("./pages/AsiaIndex.tsx"));
 const Home = () => (getHomeVariant() === "a" ? <HomeA /> : <HomeV2 />);
 
+// A person listed by two hospitals has one profile: the address of the extra record leads to it.
+const ExpertProfile = () => {
+  const { id = "" } = useParams();
+  const main = MERGED_EXPERT_PROFILES[id];
+  return main ? <Navigate to={`/doctors/profile/${main}`} replace /> : <ManagedDoctorDetail />;
+};
+
 const PRELOADABLE_ROUTES: Array<[RegExp, { preload: () => Promise<unknown> }]> = [
   [/^\/$/, HomeV2],
   [/^\/cases\/?$/, Cases],
@@ -177,7 +185,7 @@ export const AppRoutes = () => (
       <Route path="/cases/:id" element={<CaseDetail />} />
       <Route path="/before-after" element={<BeforeAfterGallery />} />
       <Route path="/doctors" element={<Doctors />} />
-      <Route path="/doctors/profile/:id" element={<ManagedDoctorDetail />} />
+      <Route path="/doctors/profile/:id" element={<ExpertProfile />} />
       <Route path="/doctors/demo/:id" element={<DemoDoctorDetail />} />
       <Route path="/doctors/:id" element={<DoctorDetail />} />
       <Route path="/cities" element={<Cities />} />
