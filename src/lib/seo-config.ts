@@ -83,6 +83,29 @@ export const ORGANIZATION_SCHEMA = {
   "@graph": [ORGANIZATION_ENTITY, WEBSITE_ENTITY],
 };
 
+/**
+ * Two published expert records can describe one person who is listed by two hospitals.
+ * Each extra record maps to the record that holds that person's profile and case videos.
+ * Hospital pages keep both records; lists of people show the person once.
+ */
+export const MERGED_EXPERT_PROFILES: Record<string, string> = {
+  "606feed3-aad3-43f3-a67b-bfaa6bf73d89": "dc3493dc-9c17-4404-8b26-dfc9572f0b15", // He Shishuo
+  "e648e642-ccb2-44be-ab72-57c6bd4cb3c8": "968c05d8-fb0b-4310-a3b6-2ba32a291135", // Zhang Penghao
+  "df426fdf-b0d6-4acf-af57-d8daa59e88c2": "19cfa4fc-8608-4d98-b20e-beaebff32bc4", // Li Lin
+  "4b314cea-b656-4ef7-9fce-7d2fc195cf1d": "50832262-abdf-4e8f-a1e3-203c66de2f23", // Yang Ming
+  "651963d1-ca9e-48b8-91ea-381f756bbb68": "ac8e4279-b8c4-4451-9ef8-4c8c443632bb", // Yang Xiaofeng
+  "c4188a03-c11e-4543-8deb-ea91c6dd5e85": "ad839dc1-f56d-4c21-84c3-76414cb41892", // Bai Jianshe
+};
+
+/** The record that holds the profile for this expert. */
+export const mainExpertId = (id: string): string => MERGED_EXPERT_PROFILES[id] ?? id;
+
+/** Drops an extra record when the same person's main record is in the list. */
+export const withoutMergedExperts = <T extends { id: string }>(experts: T[]): T[] => {
+  const ids = new Set(experts.map((expert) => expert.id));
+  return experts.filter((expert) => !ids.has(MERGED_EXPERT_PROFILES[expert.id] ?? ""));
+};
+
 // 医疗信息补充说明（医疗类 SEO 需要这个）
 export const MEDICAL_DISCLAIMER =
   "All medical procedures carry risks. Results vary by individual. Consult qualified surgeons for personalized advice.";
