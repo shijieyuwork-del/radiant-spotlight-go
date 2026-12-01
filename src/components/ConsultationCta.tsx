@@ -166,8 +166,8 @@ export const HandbookRequest = ({ className, source = "page", topic }: HandbookR
 
   return (
     <section data-handbook-request className={cn("container py-12 md:py-20", className)} aria-labelledby={titleId}>
-      <div className="grid gap-8 rounded-[2rem] border border-primary/15 bg-card p-6 shadow-soft sm:p-9 md:grid-cols-[1.1fr_0.9fr] md:items-center md:gap-12 md:rounded-[3rem] md:p-12">
-        <div>
+      <div className="grid gap-7 rounded-[2rem] border border-primary/15 bg-card p-6 shadow-soft sm:p-9 md:grid-cols-[1.1fr_0.9fr] md:items-center md:gap-x-12 md:gap-y-5 md:rounded-[3rem] md:p-12">
+        <div className="md:col-start-1 md:row-start-1 md:self-end">
           <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-brand">
             <BookOpen className="size-4" aria-hidden="true" />
             {c("Free handbook", "免费手册", "Бесплатный гид", "Guía gratuita")}
@@ -188,18 +188,8 @@ export const HandbookRequest = ({ className, source = "page", topic }: HandbookR
               "Déjanos tu email y te enviaremos nuestra guía de 16 páginas sobre medicina estética en China.",
             )}
           </p>
-          <ul className="mt-5 space-y-3">
-            {inside.map((item) => (
-              <li key={item} className="flex gap-3 text-sm leading-relaxed">
-                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary text-foreground">
-                  <Check className="size-3" aria-hidden="true" />
-                </span>
-                {item}
-              </li>
-            ))}
-          </ul>
         </div>
-        <div className="rounded-[1.5rem] bg-primary/[0.07] p-5 sm:p-7">
+        <div className="rounded-[1.5rem] bg-primary/[0.07] p-5 sm:p-7 md:col-start-2 md:row-span-2 md:row-start-1">
           <div className="mb-5 flex items-center gap-4">
             <div
               aria-hidden="true"
@@ -290,7 +280,7 @@ export const HandbookRequest = ({ className, source = "page", topic }: HandbookR
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-center text-base font-semibold leading-snug text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
+                className="cta-primary mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-center text-base font-semibold leading-snug disabled:opacity-60"
               >
                 <span>
                   {status === "sending"
@@ -313,6 +303,16 @@ export const HandbookRequest = ({ className, source = "page", topic }: HandbookR
             </form>
           )}
         </div>
+        <ul className="space-y-3 md:col-start-1 md:row-start-2 md:self-start">
+          {inside.map((item) => (
+            <li key={item} className="flex gap-3 text-sm leading-relaxed">
+              <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary text-foreground">
+                <Check className="size-3" aria-hidden="true" />
+              </span>
+              {item}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
