@@ -12,8 +12,11 @@ const read = (path: string) => readFileSync(join(__dirname, "..", path), "utf8")
 describe("China-only public service scope", () => {
   it("exposes legacy expert profiles only inside the published China service area", () => {
     const cities = new Set(CITIES.map((city) => city.en));
-    expect(DOCTORS.length).toBeGreaterThan(0);
-    for (const doctor of DOCTORS) expect(cities.has(doctor.cityEn)).toBe(true);
+    // The archived sample profiles were never verified, so only a verified record may be exposed.
+    for (const doctor of DOCTORS) {
+      expect(doctor.verified).toBe(true);
+      expect(cities.has(doctor.cityEn)).toBe(true);
+    }
     for (const id of ["kim-minsoo", "park-sooyoung", "somchai-viriya", "tanaka-yuki", "lim-weijie"]) {
       expect(findDoctor(id)).toBeUndefined();
     }
@@ -26,16 +29,26 @@ describe("China-only public service scope", () => {
 
   it("removes stale multi-country service and old brand wording from routed public surfaces", () => {
     const files = [
-      "pages/AsiaIndex.tsx", "pages/BeforeAfterGallery.tsx", "pages/Doctors.tsx",
-      "pages/Cases.tsx", "pages/Treatments.tsx", "pages/ProcedureCityLandingPage.tsx",
-      "pages/About.tsx", "components/Footer.tsx", "lib/generated-translations.ts",
+      "pages/AsiaIndex.tsx",
+      "pages/BeforeAfterGallery.tsx",
+      "pages/Doctors.tsx",
+      "pages/Cases.tsx",
+      "pages/Treatments.tsx",
+      "pages/ProcedureCityLandingPage.tsx",
+      "pages/About.tsx",
+      "components/Footer.tsx",
+      "lib/generated-translations.ts",
     ];
     for (const file of files) {
-      expect(read(file), file).not.toMatch(/Cosmetics Asia|across Asia|three countries|China · Korea · Japan|Find partner clinics in China, South Korea and Japan/);
+      expect(read(file), file).not.toMatch(
+        /Cosmetics Asia|across Asia|three countries|China · Korea · Japan|Find partner clinics in China, South Korea and Japan/,
+      );
     }
     expect(read("pages/WhyChina.tsx")).toContain('title="Why Choose China for Cosmetic Medical Travel"');
     const prerender = readFileSync(join(__dirname, "..", "..", "prerender.mjs"), "utf8");
-    expect(prerender).not.toMatch(/Destinations in Asia|Profiles in Asia|across Asia|medical travel in Asia|Explore Seoul/);
+    expect(prerender).not.toMatch(
+      /Destinations in Asia|Profiles in Asia|across Asia|medical travel in Asia|Explore Seoul/,
+    );
   });
 
   it("keeps new homepage scope copy available in Thai and Malay", () => {
