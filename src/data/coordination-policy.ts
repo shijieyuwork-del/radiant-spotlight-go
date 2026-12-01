@@ -92,9 +92,9 @@ export const COORDINATION_POLICY: Record<AsiaLang, CoordinationPolicyCopy> = wit
     freeTitle: "Что за наш счёт",
     freeText:
       "Трансфер из аэропорта и обратно, две ночи в отеле, перевод в клинике, подготовка документов и координационная поддержка 24/7 входят в план для подходящих поездок. Даты, визиты и услуги подтверждаются письменно.",
-    depositTitle: "Координационный депозит $100",
+    depositTitle: "Депозит $100 за трансфер из аэропорта",
     depositSummary:
-      "Вносится до выезда в Китай. Возвращается в день операции. При отмене депозит можно сохранить на один год. Условия для других обстоятельств подтверждаются письменно.",
+      "Только если вы пользуетесь нашим трансфером из аэропорта. Вносится до выезда в Китай. Возвращается в день операции. При отмене депозит можно сохранить на один год. Условия для других обстоятельств подтверждаются письменно.",
     depositPurpose:
       "Депозит резервирует запись на процедуру и согласованную поддержку. Он оплачивается отдельно от медицинских услуг.",
     collectionTitle: "До выезда в Китай",
@@ -120,9 +120,9 @@ export const COORDINATION_POLICY: Record<AsiaLang, CoordinationPolicyCopy> = wit
     freeTitle: "Lo que cubrimos",
     freeText:
       "La recogida y el traslado de vuelta, dos noches de hotel, la traducción en clínica, la organización de documentos y el apoyo de coordinación 24/7 se incluyen en los viajes elegibles. Tu plan escrito confirma fechas, visitas y servicios.",
-    depositTitle: "Depósito de coordinación de 100 USD",
+    depositTitle: "Depósito de 100 USD por la recogida en el aeropuerto",
     depositSummary:
-      "Se cobra antes de viajar a China. Se devuelve el día de la cirugía. Si cancelas, puede mantenerse durante un año. Las condiciones para otras circunstancias se confirman por escrito.",
+      "Solo si utilizas nuestra recogida en el aeropuerto. Se cobra antes de viajar a China. Se devuelve el día de la cirugía. Si cancelas, puede mantenerse durante un año. Las condiciones para otras circunstancias se confirman por escrito.",
     depositPurpose:
       "El depósito reserva tu cita para el procedimiento y el apoyo acordado. Es independiente de los gastos médicos.",
     collectionTitle: "Antes de viajar a China",
@@ -148,9 +148,9 @@ export const COORDINATION_POLICY: Record<AsiaLang, CoordinationPolicyCopy> = wit
     freeTitle: "บริการที่เราดูแลให้",
     freeText:
       "รวมบริการรับส่งสนามบิน 2 คืนโรงแรม ล่ามในคลินิก การจัดเอกสาร และการประสานงานตลอด 24 ชั่วโมงสำหรับทริปที่เข้าเกณฑ์ รายละเอียดวันและบริการยืนยันในแผนเป็นลายลักษณ์อักษร",
-    depositTitle: "เงินมัดจำประสานงาน 100 ดอลลาร์สหรัฐ",
+    depositTitle: "เงินมัดจำบริการรับส่งสนามบิน 100 ดอลลาร์สหรัฐ",
     depositSummary:
-      "เรียกเก็บก่อนออกเดินทางไปจีน คืนให้ในวันผ่าตัด หากยกเลิก สามารถเก็บเงินมัดจำไว้ได้หนึ่งปี เงื่อนไขสำหรับกรณีอื่นจะยืนยันเป็นลายลักษณ์อักษร",
+      "เฉพาะเมื่อคุณใช้บริการรับส่งสนามบินของเราเท่านั้น เรียกเก็บก่อนออกเดินทางไปจีน คืนให้ในวันผ่าตัด หากยกเลิก สามารถเก็บเงินมัดจำไว้ได้หนึ่งปี เงื่อนไขสำหรับกรณีอื่นจะยืนยันเป็นลายลักษณ์อักษร",
     depositPurpose: "เงินมัดจำใช้สำรองนัดหมายและบริการประสานงานที่ตกลงไว้ โดยแยกจากค่ารักษาพยาบาล",
     collectionTitle: "ก่อนออกเดินทางไปจีน",
     collection:
@@ -175,9 +175,9 @@ export const COORDINATION_POLICY: Record<AsiaLang, CoordinationPolicyCopy> = wit
     freeTitle: "Yang kami tanggung",
     freeText:
       "Pemindahan lapangan terbang, dua malam hotel, terjemahan di klinik, penyusunan rekod dan sokongan penyelarasan 24/7 disertakan untuk perjalanan yang layak. Pelan bertulis mengesahkan tarikh, lawatan dan perkhidmatan.",
-    depositTitle: "Deposit penyelarasan USD100",
+    depositTitle: "Deposit pemindahan lapangan terbang USD100",
     depositSummary:
-      "Dikutip sebelum berlepas ke China. Dipulangkan pada hari pembedahan. Jika anda membatalkan, deposit boleh disimpan selama satu tahun. Syarat bagi keadaan lain disahkan secara bertulis.",
+      "Hanya jika anda menggunakan pemindahan lapangan terbang kami. Dikutip sebelum berlepas ke China. Dipulangkan pada hari pembedahan. Jika anda membatalkan, deposit boleh disimpan selama satu tahun. Syarat bagi keadaan lain disahkan secara bertulis.",
     depositPurpose:
       "Deposit menempah janji temu prosedur dan sokongan yang dipersetujui. Ia berasingan daripada yuran perubatan.",
     collectionTitle: "Sebelum berlepas ke China",
@@ -203,9 +203,9 @@ export const COORDINATION_POLICY: Record<AsiaLang, CoordinationPolicyCopy> = wit
     freeTitle: "Những gì chúng tôi lo cho bạn",
     freeText:
       "Đưa đón sân bay, hai đêm khách sạn, phiên dịch tại phòng khám, sắp xếp hồ sơ và hỗ trợ điều phối 24/7 được bao gồm cho các hành trình đủ điều kiện. Kế hoạch hỗ trợ bằng văn bản của bạn xác nhận ngày, các lần khám và dịch vụ.",
-    depositTitle: "Tiền cọc điều phối 100 USD",
+    depositTitle: "Tiền cọc đưa đón sân bay 100 USD",
     depositSummary:
-      "Thu trước khi khởi hành đi Trung Quốc. Hoàn lại vào ngày phẫu thuật. Nếu bạn hủy, khoản cọc có thể được giữ trong một năm. Các trường hợp khác được xác nhận bằng văn bản.",
+      "Chỉ áp dụng khi bạn dùng dịch vụ đưa đón sân bay của chúng tôi. Thu trước khi khởi hành đi Trung Quốc. Hoàn lại vào ngày phẫu thuật. Nếu bạn hủy, khoản cọc có thể được giữ trong một năm. Các trường hợp khác được xác nhận bằng văn bản.",
     depositPurpose:
       "Khoản cọc dùng để giữ lịch hẹn thực hiện quy trình và hỗ trợ điều phối đã thỏa thuận. Khoản này tách biệt với chi phí y tế của bạn.",
     collectionTitle: "Trước khi khởi hành đi Trung Quốc",
@@ -231,9 +231,9 @@ export const COORDINATION_POLICY: Record<AsiaLang, CoordinationPolicyCopy> = wit
     freeTitle: "포함되는 지원",
     freeText:
       "조건에 맞는 일정에는 공항 왕복 이동, 호텔 2박, 병원 내 통역, 진료 기록 정리, 24시간 일정 지원이 포함됩니다. 날짜, 방문 횟수, 서비스 범위는 서면 지원 계획으로 확정됩니다.",
-    depositTitle: "미화 100달러 일정 조정 보증금",
+    depositTitle: "미화 100달러 공항 픽업 보증금",
     depositSummary:
-      "중국 출발 전에 납부하며 수술 당일 반환됩니다. 취소 시 보증금은 1년간 보관할 수 있습니다. 그 밖의 상황은 서면으로 확인합니다.",
+      "공항 픽업 서비스를 이용하는 경우에만 해당됩니다. 중국 출발 전에 납부하며 수술 당일 반환됩니다. 취소 시 보증금은 1년간 보관할 수 있습니다. 그 밖의 상황은 서면으로 확인합니다.",
     depositPurpose: "보증금은 시술 일정과 합의된 지원을 확보하기 위한 금액이며 진료비와 별도입니다.",
     collectionTitle: "중국 출발 전 납부",
     collection:
@@ -258,9 +258,9 @@ export const COORDINATION_POLICY: Record<AsiaLang, CoordinationPolicyCopy> = wit
     freeTitle: "サポートに含まれる内容",
     freeText:
       "対象となる渡航には、空港送迎、ホテル2泊、院内通訳、診療記録の整理、24時間のコーディネーションサポートが含まれます。日程、受診回数、サービス範囲は書面のサポートプランで確定します。",
-    depositTitle: "100米ドルのコーディネーション・デポジット",
+    depositTitle: "100米ドルの空港送迎デポジット",
     depositSummary:
-      "中国への出発前にお預かりし、手術当日に返金します。キャンセル時は1年間保留できます。その他の状況は書面で確認します。",
+      "空港送迎をご利用の場合のみ必要です。中国への出発前にお預かりし、手術当日に返金します。キャンセル時は1年間保留できます。その他の状況は書面で確認します。",
     depositPurpose: "デポジットは施術予約と合意済みのサポート枠を確保するためのもので、医療費とは別です。",
     collectionTitle: "中国への出発前にお支払い",
     collection:
@@ -285,9 +285,9 @@ export const COORDINATION_POLICY: Record<AsiaLang, CoordinationPolicyCopy> = wit
     freeTitle: "الدعم المشمول",
     freeText:
       "تشمل الرحلات المؤهلة الاستقبال والتوصيل من المطار، وليلتين في الفندق، والترجمة داخل المؤسسة، وتنظيم السجلات، ودعم التنسيق على مدار الساعة. تُؤكد المواعيد والزيارات والخدمات كتابياً.",
-    depositTitle: "وديعة تنسيق بقيمة 100 دولار",
+    depositTitle: "وديعة الاستقبال من المطار بقيمة 100 دولار",
     depositSummary:
-      "تُحصّل قبل السفر إلى الصين وتُعاد يوم الجراحة. عند الإلغاء، يمكن الاحتفاظ بها لمدة سنة. تُؤكد الحالات الأخرى كتابياً.",
+      "فقط إذا استخدمت خدمة الاستقبال من المطار التي نقدمها. تُحصّل قبل السفر إلى الصين وتُعاد يوم الجراحة. عند الإلغاء، يمكن الاحتفاظ بها لمدة سنة. تُؤكد الحالات الأخرى كتابياً.",
     depositPurpose: "تحجز الوديعة موعد الإجراء والدعم المتفق عليه، وهي منفصلة عن الرسوم الطبية.",
     collectionTitle: "قبل السفر إلى الصين",
     collection: "تُحصّل وديعة التنسيق البالغة 100 دولار قبل السفر إلى الصين. تأكد من الدعم المشمول قبل الدفع.",
@@ -311,9 +311,9 @@ export const COORDINATION_POLICY: Record<AsiaLang, CoordinationPolicyCopy> = wit
     freeTitle: "Apoio incluído",
     freeText:
       "Para viagens elegíveis, estão incluídos traslado de ida e volta ao aeroporto, duas noites de hotel, interpretação na instituição, organização de documentos e apoio de coordenação 24 horas. Datas, visitas e serviços são confirmados por escrito.",
-    depositTitle: "Depósito de coordenação de US$ 100",
+    depositTitle: "Depósito de US$ 100 pelo traslado do aeroporto",
     depositSummary:
-      "Cobrado antes da viagem à China e devolvido no dia da cirurgia. Em caso de cancelamento, pode ficar retido por um ano. Outras situações são confirmadas por escrito.",
+      "Somente se você usar nosso traslado do aeroporto. Cobrado antes da viagem à China e devolvido no dia da cirurgia. Em caso de cancelamento, pode ficar retido por um ano. Outras situações são confirmadas por escrito.",
     depositPurpose: "O depósito reserva o procedimento e o apoio combinado. Ele é separado das despesas médicas.",
     collectionTitle: "Antes da viagem à China",
     collection: "O depósito de US$ 100 é cobrado antes da viagem. Confirme o apoio incluído antes de pagar.",
@@ -337,9 +337,9 @@ export const COORDINATION_POLICY: Record<AsiaLang, CoordinationPolicyCopy> = wit
     freeTitle: "Dukungan yang termasuk",
     freeText:
       "Untuk perjalanan yang memenuhi syarat, layanan mencakup antar-jemput bandara, dua malam hotel, penerjemahan di fasilitas, penataan rekam medis, dan dukungan koordinasi 24 jam. Tanggal, kunjungan, dan layanan dikonfirmasi secara tertulis.",
-    depositTitle: "Deposit koordinasi US$100",
+    depositTitle: "Deposit antar-jemput bandara US$100",
     depositSummary:
-      "Dibayarkan sebelum berangkat ke Tiongkok dan dikembalikan pada hari operasi. Jika membatalkan, deposit dapat disimpan selama satu tahun. Kondisi lain dikonfirmasi secara tertulis.",
+      "Hanya jika Anda menggunakan layanan antar-jemput bandara kami. Dibayarkan sebelum berangkat ke Tiongkok dan dikembalikan pada hari operasi. Jika membatalkan, deposit dapat disimpan selama satu tahun. Kondisi lain dikonfirmasi secara tertulis.",
     depositPurpose:
       "Deposit mengamankan jadwal prosedur dan dukungan yang disepakati. Deposit terpisah dari biaya medis.",
     collectionTitle: "Sebelum berangkat ke Tiongkok",
@@ -364,9 +364,9 @@ export const COORDINATION_POLICY: Record<AsiaLang, CoordinationPolicyCopy> = wit
     freeTitle: "Accompagnement inclus",
     freeText:
       "Pour les séjours éligibles, sont inclus les transferts aéroport, deux nuits d’hôtel, l’interprétation dans l’établissement, l’organisation des dossiers et une coordination 24 h/24. Les dates, visites et services sont confirmés par écrit.",
-    depositTitle: "Dépôt de coordination de 100 USD",
+    depositTitle: "Dépôt de 100 USD pour le transfert aéroport",
     depositSummary:
-      "Perçu avant le départ pour la Chine et restitué le jour de l’intervention. En cas d’annulation, il peut être conservé pendant un an. Les autres situations sont confirmées par écrit.",
+      "Uniquement si vous utilisez notre transfert aéroport. Perçu avant le départ pour la Chine et restitué le jour de l’intervention. En cas d’annulation, il peut être conservé pendant un an. Les autres situations sont confirmées par écrit.",
     depositPurpose: "Le dépôt réserve l’intervention et l’accompagnement convenu. Il est distinct des frais médicaux.",
     collectionTitle: "Avant le départ pour la Chine",
     collection: "Le dépôt de 100 USD est perçu avant votre départ. Confirmez l’accompagnement inclus avant de payer.",
@@ -390,9 +390,9 @@ export const COORDINATION_POLICY: Record<AsiaLang, CoordinationPolicyCopy> = wit
     freeTitle: "Enthaltene Unterstützung",
     freeText:
       "Bei geeigneten Reisen sind Flughafentransfer, zwei Hotelnächte, Dolmetschen in der Einrichtung, Organisation der Unterlagen und Koordination rund um die Uhr enthalten. Termine, Besuche und Leistungen werden schriftlich bestätigt.",
-    depositTitle: "Koordinationskaution von 100 USD",
+    depositTitle: "Kaution von 100 USD für den Flughafentransfer",
     depositSummary:
-      "Vor der Abreise nach China fällig und am Operationstag zurückgezahlt. Bei Stornierung kann sie ein Jahr lang hinterlegt bleiben. Andere Fälle werden schriftlich bestätigt.",
+      "Nur wenn Sie unseren Flughafentransfer nutzen. Vor der Abreise nach China fällig und am Operationstag zurückgezahlt. Bei Stornierung kann sie ein Jahr lang hinterlegt bleiben. Andere Fälle werden schriftlich bestätigt.",
     depositPurpose:
       "Die Kaution reserviert den Eingriffstermin und die vereinbarte Unterstützung. Sie ist von den Medizinkosten getrennt.",
     collectionTitle: "Vor der Abreise nach China",
