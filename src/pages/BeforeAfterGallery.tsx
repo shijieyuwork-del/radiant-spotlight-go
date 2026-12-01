@@ -17,6 +17,22 @@ import TikTokWall from "@/components/TikTokWall";
 import QuoteCtaButton from "@/components/QuoteCtaButton";
 import { useQuote } from "@/components/QuoteRequest";
 
+type PhotoArea = "eyes" | "nose" | "face" | "body" | "nonsurgical" | "other";
+const PHOTO_AREAS: PhotoArea[] = ["eyes", "nose", "face", "body", "nonsurgical", "other"];
+/** Broad treatment area of a photo set, read from its Chinese and English procedure names. */
+const photoAreaOf = (item: { procedure: string | null; i18n: unknown }): PhotoArea => {
+  const bundle = (item.i18n ?? {}) as Record<string, Record<string, unknown> | undefined>;
+  const text = [item.procedure, bundle.en?.procedure, bundle.zh?.procedure]
+    .filter((value): value is string => typeof value === "string")
+    .join(" ");
+  if (/inject|filler|botox|thread|projection|注射|填充|线雕|玻尿酸|肉毒/i.test(text)) return "nonsurgical";
+  if (/eye|bleph|眼|睑/i.test(text)) return "eyes";
+  if (/rhino|nose|nasal|鼻/i.test(text)) return "nose";
+  if (/lipo|body|buttock|breast|abdom|吸脂|身体|塑形|臀|胸|腹/i.test(text)) return "body";
+  if (/face|facial|chin|jaw|lip|面部|脸|颌|下巴|唇/i.test(text)) return "face";
+  return "other";
+};
+
 const BeforeAfterGallery = () => {
   const { lang } = useAsia();
   const [searchParams] = useSearchParams();
@@ -28,21 +44,43 @@ const BeforeAfterGallery = () => {
   const videos = { items: [] as never[], hasMore: false, isLoadingMore: false, loadMore: () => {} };
   const [q, setQ] = useState("");
   const [procedure, setProcedure] = useState<string | null>(null);
+  const [area, setArea] = useState<PhotoArea | null>(null);
 
-  const procedures = useMemo(
-    () => [...new Set(items.map((i) => i.procedure).filter((p): p is string => Boolean(p)))],
-    [items],
-  );
+  const areaLabels: Record<PhotoArea, string> = {
+    eyes: c("Eyes", "眼部", "Глаза", "Ojos"),
+    nose: c("Nose", "鼻部", "Нос", "Nariz"),
+    face: c("Face", "面部", "Лицо", "Rostro"),
+    body: c("Body", "身体", "Тело", "Cuerpo"),
+    nonsurgical: c("Injectables & threads", "注射与线雕", "Инъекции и нити", "Inyectables e hilos"),
+    other: c("Other", "其他", "Другое", "Otros"),
+  };
+  const areaCounts = useMemo(() => {
+    const counts = new Map<PhotoArea, number>();
+    items.forEach((item) => counts.set(photoAreaOf(item), (counts.get(photoAreaOf(item)) ?? 0) + 1));
+    return counts;
+  }, [items]);
+  const areaTabs = PHOTO_AREAS.filter((key) => (areaCounts.get(key) ?? 0) > 0);
+  // Specific procedures appear as a second, quieter row once an area is chosen.
+  const areaProcedures = useMemo(() => {
+    if (!area) return [];
+    const counts = new Map<string, number>();
+    items.forEach((item) => {
+      if (item.procedure && photoAreaOf(item) === area)
+        counts.set(item.procedure, (counts.get(item.procedure) ?? 0) + 1);
+    });
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  }, [items, area]);
 
   const filtered = useMemo(
     () =>
       items.filter((i) => {
+        if (area && photoAreaOf(i) !== area) return false;
         if (procedure && i.procedure !== procedure) return false;
         if (!q.trim()) return true;
         const hay = [i.title, i.caption, i.procedure, i.city, i.doctorName].filter(Boolean).join(" ").toLowerCase();
         return hay.includes(q.trim().toLowerCase());
       }),
-    [items, q, procedure],
+    [items, q, procedure, area],
   );
 
   // Keep previously shared video links working after moving videos to Patient Diaries.
@@ -89,7 +127,7 @@ const BeforeAfterGallery = () => {
             </p>
           </header>
 
-          <div className="mx-auto mt-8 flex max-w-4xl flex-wrap justify-center gap-3">
+          <div className="mx-auto mt-8 flex max-w-4xl flex-col items-center gap-4">
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -99,29 +137,55 @@ const BeforeAfterGallery = () => {
                 "Поиск процедуры, города или эксперта",
                 "Buscar procedimiento, ciudad o experto",
               )}
-              className="w-full max-w-xs rounded-full"
+              className="w-full max-w-sm rounded-full"
             />
-            <div className="flex flex-wrap justify-center gap-2">
-              <Button
-                variant={procedure ? "outline" : "default"}
-                size="sm"
-                className="rounded-full"
-                onClick={() => setProcedure(null)}
+            <div className="max-w-full overflow-x-auto">
+              <div
+                role="group"
+                aria-label={c("Treatment area", "治疗部位", "Зона", "Zona de tratamiento")}
+                className="inline-flex gap-1 rounded-full border border-border bg-card p-1 shadow-soft"
               >
-                {c("All", "全部", "Все", "Todos")}
-              </Button>
-              {procedures.map((p) => (
-                <Button
-                  key={p}
-                  variant={procedure === p ? "default" : "outline"}
-                  size="sm"
-                  className="rounded-full"
-                  onClick={() => setProcedure(p)}
-                >
-                  {p}
-                </Button>
-              ))}
+                {[null, ...areaTabs].map((key) => {
+                  const active = area === key;
+                  return (
+                    <button
+                      key={key ?? "all"}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        setArea(key);
+                        setProcedure(null);
+                      }}
+                      className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${active ? "bg-primary text-primary-foreground shadow-soft" : "text-foreground hover:bg-muted"}`}
+                    >
+                      {key ? areaLabels[key] : c("All", "全部", "Все", "Todos")}
+                      <span className={`text-xs font-medium ${active ? "opacity-80" : "text-muted-foreground"}`}>
+                        {key ? (areaCounts.get(key) ?? 0) : items.length}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+            {areaProcedures.length > 1 && (
+              <div className="flex flex-wrap justify-center gap-2">
+                {areaProcedures.map(([name, count]) => {
+                  const active = procedure === name;
+                  return (
+                    <button
+                      key={name}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setProcedure(active ? null : name)}
+                      className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${active ? "border-primary bg-primary/15 text-foreground" : "border-border bg-background text-muted-foreground hover:text-foreground"}`}
+                    >
+                      {name}
+                      <span className="opacity-70">{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {loading && <Loader2 className="size-6 animate-spin text-primary mt-10" />}
