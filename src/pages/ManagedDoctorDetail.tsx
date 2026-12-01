@@ -27,7 +27,6 @@ import { getDirectoryDoctorPortraitRetouch } from "@/data/directory-doctor-portr
 import { usePublicCaseData } from "@/lib/public-case-data";
 import { casePath, caseMediaUrl, caseCoverUrl, expertName, expertPageMeta, type CaseExpert } from "@/lib/case-seo";
 import { MedicalDisclaimer } from "@/components/MedicalDisclaimer";
-import LinkedCaseLinks from "@/components/cases/LinkedCaseLinks";
 import { useClinicDirectory } from "@/hooks/use-clinic-directory";
 
 type Doctor = {
@@ -56,6 +55,8 @@ type Video = {
   city?: string | null;
   i18n?: unknown;
 };
+/** Videos shown before "Show more": three rows on a wide screen, six short rows on a phone. */
+const firstBatch = () => (typeof window !== "undefined" && window.innerWidth >= 1024 ? 18 : 12);
 const ManagedDoctorDetail = () => {
   const { lang } = useAsia();
   const { id = "" } = useParams();
@@ -63,12 +64,16 @@ const ManagedDoctorDetail = () => {
   const { clinics } = useClinicDirectory();
   const seeded = initial?.doctors.find((d) => d.id === id);
   const { items: beforeAfter } = usePublishedBeforeAfter(lang, id);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [shown, setShown] = useState(firstBatch);
   const [doctor, setDoctor] = useState<Doctor | null>(() =>
     seeded ? (localizeDoctorRow(seeded as unknown as Record<string, unknown>, lang) as unknown as Doctor) : null,
   );
-  const [videos, setVideos] = useState<Video[]>(
-    () => initial?.videos.filter((v) => v.doctor_id === id).slice(0, 24) ?? [],
-  );
+  const [videos, setVideos] = useState<Video[]>(() => {
+    const seededVideos = initial?.videos.filter((v) => v.doctor_id === id) ?? [];
+    // Static HTML links every case; the browser starts with the first 24 and loads more on request.
+    return typeof window === "undefined" ? seededVideos : seededVideos.slice(0, 24);
+  });
   const [videoTotal, setVideoTotal] = useState(() => initial?.videos.filter((v) => v.doctor_id === id).length ?? 0);
   const [loading, setLoading] = useState(!seeded);
   const [photo, setPhoto] = useState(seeded?.photo ?? "");
@@ -77,6 +82,7 @@ const ManagedDoctorDetail = () => {
     setLoading(true);
     setDoctor(null);
     setVideos([]);
+    setShown(firstBatch());
     setPhoto("");
     void (async () => {
       try {
@@ -100,6 +106,7 @@ const ManagedDoctorDetail = () => {
           .eq("doctor_id", id)
           .eq("status", "published")
           .order("created_at", { ascending: false })
+          .order("id")
           .range(0, 23);
         if (cancelled) return;
         const rows = (r.data ?? []) as Video[];
@@ -128,6 +135,44 @@ const ManagedDoctorDetail = () => {
   }, [id, lang]);
   const c = (en: string, zh: string, ru: string, es: string) =>
     lang === "zh" ? zh : lang === "ru" ? ru : lang === "es" ? es : en;
+  const showMoreVideos = async () => {
+    if (loadingMore) return;
+    const target = shown + firstBatch();
+    if (target <= videos.length || videos.length >= videoTotal) {
+      setShown(target);
+      return;
+    }
+    setLoadingMore(true);
+    try {
+      const supabase = await getBrowserClient();
+      const r = await supabase
+        .from("videos")
+        .select("id,title,caption,procedure,city,storage_path,cover_path,i18n")
+        .eq("doctor_id", id)
+        .eq("status", "published")
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(videos.length, videos.length + 23);
+      const rows = (r.data ?? []) as Video[];
+      setVideos((current) => [
+        ...current,
+        ...rows
+          .filter((row) => !current.some((item) => item.id === row.id))
+          .map(
+            (row) =>
+              localizeVideoRow(
+                { ...row, url: caseMediaUrl(row.id, "video"), coverUrl: caseCoverUrl(row) } as Record<string, unknown>,
+                lang,
+              ) as unknown as Video,
+          ),
+      ]);
+    } catch {
+      // Keep the cases already shown; the button stays available for another try.
+    } finally {
+      setLoadingMore(false);
+      setShown(target);
+    }
+  };
   if (loading)
     return (
       <div className="min-h-screen grid place-items-center">
@@ -160,6 +205,9 @@ const ManagedDoctorDetail = () => {
     );
   const tz = getCityTimezone(doctor.city);
   const caseTotal = Math.max(videoTotal, videos.length);
+  // Static HTML lists every case; in the browser the grid grows a few rows at a time.
+  const visibleVideos = typeof window === "undefined" ? videos : videos.slice(0, shown);
+  const remainingVideos = Math.max(caseTotal - visibleVideos.length, 0);
   const clinic = clinics.find((c) => c.doctorIds.includes(id));
   const seo = expertPageMeta(
     {
@@ -279,18 +327,20 @@ const ManagedDoctorDetail = () => {
                 className="w-full whitespace-normal px-5 sm:w-auto"
                 data-testid="expert-profile-consultation"
               />
-              <a
-                href="#expert-cases"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-foreground/25 px-5 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
-              >
-                {c(
-                  `View cases (${caseTotal + beforeAfter.length})`,
-                  `查看案例（${caseTotal + beforeAfter.length}）`,
-                  `Смотреть случаи (${caseTotal + beforeAfter.length})`,
-                  `Ver casos (${caseTotal + beforeAfter.length})`,
-                )}
-                <ArrowRight className="size-4" />
-              </a>
+              {caseTotal + beforeAfter.length > 0 && (
+                <a
+                  href="#expert-cases"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-foreground/25 px-5 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+                >
+                  {c(
+                    `View cases (${caseTotal + beforeAfter.length})`,
+                    `查看案例（${caseTotal + beforeAfter.length}）`,
+                    `Смотреть случаи (${caseTotal + beforeAfter.length})`,
+                    `Ver casos (${caseTotal + beforeAfter.length})`,
+                  )}
+                  <ArrowRight className="size-4" />
+                </a>
+              )}
             </div>
 
             <details className="group mt-5 border-t border-border pt-3">
@@ -348,97 +398,104 @@ const ManagedDoctorDetail = () => {
               )}
             </div>
           </details>
-          <section id="expert-cases" className="mt-10 scroll-mt-24 xl:scroll-mt-40">
-            <h2 className="font-display text-3xl">
-              {c(
-                `Patient diaries (${caseTotal})`,
-                `患者日记（${caseTotal}）`,
-                `Дневники пациентов (${caseTotal})`,
-                `Diarios de pacientes (${caseTotal})`,
-              )}
-            </h2>
-            {videos.length === 0 ? (
-              <p className="text-muted-foreground mt-4">
-                {c(
-                  "No linked videos yet.",
-                  "暂时没有关联视频。",
-                  "Пока нет связанных видео.",
-                  "Aún no hay videos vinculados.",
-                )}
-              </p>
-            ) : (
-              <div className="flex gap-4 overflow-x-auto mt-6 pb-3">
-                {videos.map((v) => {
-                  const src = v.url ?? caseMediaUrl(v.id, "video");
-                  return (
-                    <article key={v.id} className="w-48 shrink-0">
-                      <CoverVideo
-                        src={src}
-                        preload="none"
-                        coverPath={v.cover_path}
-                        coverUrl={v.coverUrl ?? caseCoverUrl(v)}
-                        className="w-full aspect-[9/16] object-cover rounded-2xl bg-black"
-                      />
-                      <h3 className="font-semibold mt-2">
-                        <Link
-                          className="hover:underline"
-                          to={casePath(
-                            { id: v.id, procedure: v.procedure ?? null, city: v.city ?? null, i18n: v.i18n ?? {} },
-                            doctor,
-                          )}
-                        >
-                          {v.title}
-                        </Link>
-                      </h3>
-                      <p className="text-xs text-muted-foreground">{v.caption}</p>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-          {beforeAfter.length > 0 && (
-            <section className="mt-12">
-              <h2 className="font-display text-3xl">
-                {c(
-                  `Before & after (${beforeAfter.length})`,
-                  `术前术后对比（${beforeAfter.length}）`,
-                  `До и после (${beforeAfter.length})`,
-                  `Antes y después (${beforeAfter.length})`,
-                )}
-              </h2>
-              {beforeAfter.length === 0 ? (
-                <p className="text-muted-foreground mt-4">
+          <div id="expert-cases" className="scroll-mt-24 xl:scroll-mt-40">
+            {videos.length > 0 && (
+              <section className="mt-10">
+                <h2 className="font-display text-3xl">
                   {c(
-                    "No comparison photos yet.",
-                    "暂时没有对比图。",
-                    "Пока нет фотосравнений.",
-                    "Aún no hay fotos comparativas.",
+                    `Patient diaries (${caseTotal})`,
+                    `患者日记（${caseTotal}）`,
+                    `Дневники пациентов (${caseTotal})`,
+                    `Diarios de pacientes (${caseTotal})`,
                   )}
-                </p>
-              ) : (
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 mt-6">
-                  {beforeAfter.map((b) => (
-                    <BeforeAfterCard
-                      key={b.id}
-                      single={b.before_path === b.after_path}
-                      before={b.beforeUrl ?? ""}
-                      after={b.afterUrl ?? ""}
-                      doctor={doctor.name}
-                      city={[b.city, b.months_after ? monthsLabel(b.months_after) : null].filter(Boolean).join(" · ")}
-                      procedure={b.procedure || b.title}
-                    />
-                  ))}
+                </h2>
+                <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+                  {visibleVideos.map((v, index) => {
+                    const src = v.url ?? caseMediaUrl(v.id, "video");
+                    return (
+                      <article key={v.id} className="min-w-0">
+                        {!(typeof window === "undefined" && index >= 24) && (
+                          <CoverVideo
+                            src={src}
+                            preload="none"
+                            coverPath={v.cover_path}
+                            coverUrl={v.coverUrl ?? caseCoverUrl(v)}
+                            className="w-full aspect-[9/16] object-cover rounded-2xl bg-black"
+                          />
+                        )}
+                        <h3 className="font-semibold mt-2">
+                          <Link
+                            className="hover:underline"
+                            to={casePath(
+                              { id: v.id, procedure: v.procedure ?? null, city: v.city ?? null, i18n: v.i18n ?? {} },
+                              doctor,
+                            )}
+                          >
+                            {v.title}
+                          </Link>
+                        </h3>
+                        <p className="line-clamp-2 text-xs text-muted-foreground">{v.caption}</p>
+                      </article>
+                    );
+                  })}
                 </div>
-              )}
-            </section>
-          )}
-          <section className="mt-8">
-            <h2 className="font-display text-2xl">
-              {c("Published case library", "已发布案例库", "Библиотека случаев", "Biblioteca de casos")}
-            </h2>
-            <LinkedCaseLinks doctorIds={[id]} />
-          </section>
+                {remainingVideos > 0 && (
+                  <div className="mt-6 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => void showMoreVideos()}
+                      disabled={loadingMore}
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-foreground/25 px-6 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground disabled:opacity-60"
+                    >
+                      {loadingMore && <Loader2 className="size-4 animate-spin" />}
+                      {c(
+                        `Show more cases (${remainingVideos} left)`,
+                        `查看更多案例（还有 ${remainingVideos} 个）`,
+                        `Показать ещё (осталось ${remainingVideos})`,
+                        `Ver más casos (quedan ${remainingVideos})`,
+                      )}
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
+            {beforeAfter.length > 0 && (
+              <section className="mt-12">
+                <h2 className="font-display text-3xl">
+                  {c(
+                    `Before & after (${beforeAfter.length})`,
+                    `术前术后对比（${beforeAfter.length}）`,
+                    `До и после (${beforeAfter.length})`,
+                    `Antes y después (${beforeAfter.length})`,
+                  )}
+                </h2>
+                {beforeAfter.length === 0 ? (
+                  <p className="text-muted-foreground mt-4">
+                    {c(
+                      "No comparison photos yet.",
+                      "暂时没有对比图。",
+                      "Пока нет фотосравнений.",
+                      "Aún no hay fotos comparativas.",
+                    )}
+                  </p>
+                ) : (
+                  <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 mt-6">
+                    {beforeAfter.map((b) => (
+                      <BeforeAfterCard
+                        key={b.id}
+                        single={b.before_path === b.after_path}
+                        before={b.beforeUrl ?? ""}
+                        after={b.afterUrl ?? ""}
+                        doctor={doctor.name}
+                        city={[b.city, b.months_after ? monthsLabel(b.months_after) : null].filter(Boolean).join(" · ")}
+                        procedure={b.procedure || b.title}
+                      />
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+          </div>
           <aside className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-[#173B30] px-6 py-6 text-white sm:px-8">
             <div className="max-w-xl">
               <h2 className="font-display text-2xl">
