@@ -20,6 +20,21 @@ if (import.meta.hot) {
   });
 }
 
+// Some stripped-down browsers and page renderers have no matchMedia. Components that ask it
+// should get "no match" there and keep working.
+if (typeof window.matchMedia !== "function") {
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  })) as typeof window.matchMedia;
+}
+
 bootstrapAnalytics();
 
 // Discourage saving case photos and videos: no right-click menu, no dragging, no
@@ -62,17 +77,34 @@ new MutationObserver((records) => {
 }).observe(document.documentElement, { childList: true, subtree: true });
 
 const mount = document.getElementById("root")!;
-let started = false;
+const trimSlash = (path: string) => path.replace(/\/+$/, "");
+const staticPath = window.location.pathname;
+/**
+ * The prerendered page, kept so that the error boundary can show it again if the app cannot run.
+ * The host answers an address it has no page for with the home page, so the markup only counts
+ * when its canonical address is the address in the bar.
+ */
+const readStaticPage = () => {
+  try {
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ?? "";
+    if (trimSlash(new URL(canonical).pathname) !== trimSlash(staticPath)) return "";
+    const html = mount.innerHTML;
+    return /<h1[\s>]/.test(html) ? html : "";
+  } catch {
+    return "";
+  }
+};
+const staticHtml = readStaticPage();
+
 const start = () => {
-  if (started) return;
-  started = true;
   createRoot(mount).render(
-    <ErrorBoundary>
+    <ErrorBoundary staticHtml={staticHtml} staticPath={staticPath}>
       <App />
     </ErrorBoundary>,
   );
 };
-// The prerendered page stays on screen until this route’s code has loaded,
-// so visitors never see it replaced by an empty placeholder.
-preloadRoute(window.location.pathname).then(start, start);
-window.setTimeout(start, 4000);
+// The prerendered page stays on screen until the code for this route has loaded, however long that
+// takes, so visitors never see it replaced by an empty placeholder. If the code cannot be fetched,
+// the app starts anyway and the error boundary puts the prerendered page back.
+if (staticHtml) preloadRoute(staticPath).then(start, start);
+else start();
