@@ -79,11 +79,20 @@ const ManagedDoctorDetail = () => {
   const [photo, setPhoto] = useState(seeded?.photo ?? "");
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setDoctor(null);
-    setVideos([]);
+    // The page is delivered with this expert's published data. It stays on screen while the latest copy
+    // loads, and it stays if that request fails: a server that cannot be reached is not a missing profile.
+    const delivered = initial?.doctors.find((d) => d.id === id);
+    const deliveredVideos = initial?.videos.filter((v) => v.doctor_id === id) ?? [];
+    setLoading(!delivered);
+    setDoctor(
+      delivered
+        ? (localizeDoctorRow(delivered as unknown as Record<string, unknown>, lang) as unknown as Doctor)
+        : null,
+    );
+    setVideos(deliveredVideos.slice(0, 24));
+    setVideoTotal(deliveredVideos.length);
     setShown(firstBatch());
-    setPhoto("");
+    setPhoto(delivered?.photo ?? "");
     void (async () => {
       try {
         const supabase = await getBrowserClient();
@@ -93,7 +102,12 @@ const ManagedDoctorDetail = () => {
           .eq("id", id)
           .eq("status", "published")
           .maybeSingle();
-        if (cancelled || error || !data) return;
+        // A failed request keeps what is on screen. Only an answer without the record means the profile is gone.
+        if (cancelled || error) return;
+        if (!data) {
+          setDoctor(null);
+          return;
+        }
         const nextDoctor = localizeDoctorRow(data as Record<string, unknown>, lang) as unknown as Doctor;
         nextDoctor.name = expertName(nextDoctor, lang);
         const nextPhoto =
@@ -109,10 +123,11 @@ const ManagedDoctorDetail = () => {
           .order("id")
           .range(0, 23);
         if (cancelled) return;
-        const rows = (r.data ?? []) as Video[];
-        if (cancelled) return;
         setDoctor(nextDoctor);
-        setPhoto(nextPhoto);
+        setPhoto(nextPhoto || (delivered?.photo ?? ""));
+        // If the case list could not be read, the cases already shown stay.
+        if (r.error) return;
+        const rows = (r.data ?? []) as Video[];
         setVideoTotal(r.count ?? rows.length);
         setVideos(
           rows.map(
@@ -124,7 +139,7 @@ const ManagedDoctorDetail = () => {
           ),
         );
       } catch {
-        if (!cancelled) setDoctor(null);
+        // The server could not be reached: what is on screen stays.
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -132,7 +147,7 @@ const ManagedDoctorDetail = () => {
     return () => {
       cancelled = true;
     };
-  }, [id, lang]);
+  }, [id, lang, initial]);
   const c = (en: string, zh: string, ru: string, es: string) =>
     lang === "zh" ? zh : lang === "ru" ? ru : lang === "es" ? es : en;
   const showMoreVideos = async () => {
