@@ -64,7 +64,14 @@ export async function loadPublicCaseSnapshot(d) {
     let last = "";
     while (true) {
       const params = new URLSearchParams({ select, status: "eq.published", order: "id.asc", limit: "500", ...(last ? { id: `gt.${last}` } : {}) });
-      const response = await fetch(`${base}/rest/v1/${table}?${params}`, { headers, signal: AbortSignal.timeout(30000) });
+      let response;
+      for (let attempt = 1; ; attempt++) {
+        try {
+          response = await fetch(`${base}/rest/v1/${table}?${params}`, { headers, signal: AbortSignal.timeout(30000) });
+          if (response.ok || ![408, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524].includes(response.status) || attempt >= 5) break;
+        } catch (error) { if (attempt >= 5) throw error; }
+        await new Promise((r) => setTimeout(r, 2000 * attempt));
+      }
       if (!response.ok) throw new Error(`Published ${table} snapshot failed (${response.status}).`);
       const batch = await response.json();
       if (!Array.isArray(batch)) throw new Error(`Invalid ${table} snapshot.`);
