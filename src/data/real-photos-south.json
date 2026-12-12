@@ -119,6 +119,20 @@
     "objectPosition": "center top"
   },
   {
+    "hospitalZh": "博鳌乐城国际医疗旅游先行区",
+    "imgPath": "src/assets/real-photos/south/hainan-boao-lecheng.webp",
+    "fileTitle": "File:20211025 Boao Super Hospital.jpg",
+    "author": "洗腳盆收購站長",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:20211025_Boao_Super_Hospital.jpg",
+    "description": "Boao Super Hospital, located inside the Boao Lecheng International Medical Tourism Pilot Zone in Qionghai, Hainan; photographed on October 25, 2021. This photograph shows the hospital, not the entire zone.",
+    "modifications": "Downscaled proportionally from the 4000 × 3000 Wikimedia Commons original to 1280 × 960 and converted to WebP; no content retouching. Card display may crop responsively.",
+    "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4f/20211025_Boao_Super_Hospital.jpg",
+    "objectFit": "cover",
+    "objectPosition": "center top"
+  },
+  {
     "hospitalZh": "海南博鳌超级医院",
     "imgPath": "src/assets/real-photos/south/hainan-boao-super.webp",
     "fileTitle": "File:20211025 Boao Super Hospital.jpg",
